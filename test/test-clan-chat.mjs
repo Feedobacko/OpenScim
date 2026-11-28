@@ -1,10 +1,11 @@
 // The clan's chat in the application, on a fight's page (not the lobby),
 // signed in, with a scripted WebSocket that relays every clan line back.
 //
-// 1. A letter pressed outside any field does not start a line.
+// 1. A key pressed outside any field starts a line, in a fight too.
 // 2. Enter, "//hi", Enter: a clan_chat frame goes, and the relayed line
 //    shows as "[OpenScim] Name: Hi" in the clan's colours.
-// 3. The Clan stone shows the clan's lines only.
+// 3. The Clan stone shows the clan's lines only, and with it selected a line
+//    without "//" goes to the clan.
 // 4. The Clan Chat tab lists the members, the guest among them.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
@@ -20,7 +21,9 @@ try {
   page.on("pageerror", (error) => errors.push(error.stack));
   await page.route("**/api/auth/me", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ user: { id: 1, name: "Tester" } }) }));
   await page.route("**/api/meta", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ features: { realtime: true } }) }));
-  const welcome = fixtureBody("valid", "welcome");
+  // No chat interval, so the lines below need no waiting on real time.
+const welcomeFixture = fixtureBody("valid", "welcome");
+const welcome = { ...welcomeFixture, limits: { ...welcomeFixture.limits, chat_interval_ms: 0 } };
   // We are member 7, Player-0420, beside the guest Guest-Lumby and Zezima.
   const clanJoined = { ...fixtureBody("valid", "clan-joined"), you: welcome.you.id };
   await page.addInitScript(
@@ -65,16 +68,14 @@ try {
   await field.waitFor({ state: "attached", timeout: 10000 });
   const draft = () => page.evaluate(async () => (await import("/net/lobbyChat.js")).getLobbyChatSnapshot().draft);
 
-  // --- 1. a letter keeps its hotkey -----------------------------------------------------------
+  // --- 1. a letter starts a line in a fight too -------------------------------------------------
   await page.evaluate(() => document.activeElement?.blur?.());
-  await page.keyboard.press("h");
-  assert.equal(await draft(), "", "a letter does not start a line outside the lobby");
-  assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("chatbox__field") === true), false);
+  await page.keyboard.press("/");
+  assert.equal(await draft(), "/", "a key starts a line outside the lobby");
+  assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("chatbox__field") === true), true);
 
-  // --- 2. Enter, //hi, Enter ------------------------------------------------------------------
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(() => document.activeElement?.classList.contains("chatbox__field"), null, { timeout: 5000 });
-  await page.keyboard.type("//hi");
+  // --- 2. //hi, Enter -------------------------------------------------------------------------
+  await page.keyboard.type("/hi");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => window.apiWsFrames.some((msg) => msg.t === "clan_chat"), null, { timeout: 5000 });
   const frame = await page.evaluate(() => window.apiWsFrames.find((msg) => msg.t === "clan_chat"));
@@ -103,6 +104,12 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-chat-tab="clan"]')?.dataset.chatTabShown === "true", null, { timeout: 5000 });
   const shown = await page.locator(".chatbox__lines .chatbox__line").evaluateAll((els) => els.map((el) => el.classList.contains("chatbox__line--clan")));
   assert.deepEqual(shown, [true], "the Clan stone shows the clan's line alone");
+  // With the Clan stone selected, a line without a prefix goes to the clan.
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.classList.contains("chatbox__field"), null, { timeout: 5000 });
+  await page.keyboard.type("gz");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => window.apiWsFrames.some((msg) => msg.t === "clan_chat" && msg.text.toLowerCase() === "gz"), null, { timeout: 5000 });
   await page.locator('[data-chat-tab="all"]').click();
 
   // --- 4. the Clan Chat tab: the members --------------------------------------------------------

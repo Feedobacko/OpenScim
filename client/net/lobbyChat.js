@@ -41,6 +41,9 @@ import { CHAT_LOG_MAX } from "./chatStore.js";
 import { getClanSnapshot, sendClanChat, subscribeClan } from "./clanStore.js";
 
 let source = null;
+// The chat store of the last lobby left: its lines stay in the chatbox on the
+// other pages, so leaving the lobby does not clear the history.
+let heldChat = null;
 let unsubscribe = [];
 let draft = "";
 let snapshot = null;
@@ -69,12 +72,11 @@ export function setLobbyChatSource(next) {
   if (next === source) return;
   for (const off of unsubscribe) off();
   unsubscribe = [];
+  heldChat = next ? null : (source?.chat ?? heldChat);
   source = next;
   entries = new WeakMap();
-  if (source) {
-    const on = (target) => target?.subscribe?.(notify);
-    unsubscribe = [on(source.session), on(source.chat)].filter((off) => typeof off === "function");
-  }
+  const on = (target) => target?.subscribe?.(notify);
+  unsubscribe = (source ? [on(source.session), on(source.chat)] : [on(heldChat)]).filter((off) => typeof off === "function");
   notify();
 }
 export const getLobbyChatSource = () => source;
@@ -137,8 +139,9 @@ export function getLobbyChatSnapshot() {
   const clanLines = clan.lines.map((line) => entryOf(line, clan.name ?? ""));
   if (!source) {
     const name = clan.members.find((member) => member.id === clan.you)?.name ?? null;
-    if (name === null && !clanLines.length && !notices.length) return (snapshot = tab === "all" ? EMPTY : Object.freeze({ ...EMPTY, tab }));
-    return (snapshot = Object.freeze({ ...EMPTY, available: name !== null && clan.available, name, draft, lines: Object.freeze(byTime(clanLines, notices)), tab }));
+    const heldLines = (heldChat?.getSnapshot?.().lines ?? []).map((line) => entryOf(line));
+    if (name === null && !clanLines.length && !notices.length && !heldLines.length) return (snapshot = tab === "all" ? EMPTY : Object.freeze({ ...EMPTY, tab }));
+    return (snapshot = Object.freeze({ ...EMPTY, available: name !== null && clan.available, name, draft, lines: Object.freeze(byTime(heldLines, clanLines, notices)), tab }));
   }
   const session = source.session?.getSnapshot?.() ?? null;
   const lines = source.chat?.getSnapshot?.().lines ?? [];
@@ -189,12 +192,17 @@ export function setLobbyChatDraft(text) {
 // cleared once sent and kept when refused, to be sent again.
 // WIKI (Clan chat): a line that starts with "//" goes to the clan; it is
 // sent without them, through sendClanChat, which shows its own refusals.
+// The maintainer's (2026-11-28): "/gc " does the same as "//".
+// WIKI (Chat Interface; to confirm by OBS): with the Clan stone selected,
+// every line typed goes to the clan, prefix or not.
 // Outside the lobby any other line stays typed, with a game line of ours.
+const CLAN_PREFIX = /^(?:\/\/|\/gc(?:\s+|$))/i;
 export function sendLobbyChat() {
   if (!getLobbyChatSnapshot().available) return { ok: false, reason: "chat_off" };
   if (draft.trim() === "") return { ok: false, reason: "empty" };
-  if (/^\/\//.test(draft)) {
-    const result = sendClanChat(draft.slice(2));
+  const prefix = CLAN_PREFIX.exec(draft)?.[0];
+  if (prefix !== undefined || tab === "clan") {
+    const result = sendClanChat(draft.slice(prefix?.length ?? 0));
     if (result?.ok) setLobbyChatDraft("");
     return result;
   }
@@ -218,11 +226,10 @@ export function sendLobbyChat() {
 // line. As in the game, where every letter typed goes to the chat: a letter a
 // keybind also uses (W, A, S, D of the camera, a plugin's X) types too while
 // the lobby's chat is there (the maintainer's, 2026-11-27; it kept its
-// binding before, and the first letter of a line was lost). Outside the
-// lobby no key starts a line, so a fight's hotkeys keep their letters:
-// Enter opens the input line there.
+// binding before, and the first letter of a line was lost). The same on every
+// page where the chat is there, a fight's included (the maintainer's,
+// 2026-11-28): a letter a fight's keybind uses types instead.
 export function chatKeyStartsTyping(event) {
-  if (!source) return false;
   if (!event || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return false;
   const key = event.key;
   return typeof key === "string" && [...key].length === 1 && !/\s/u.test(key) && !/\p{C}/u.test(key);

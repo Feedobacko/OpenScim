@@ -140,12 +140,15 @@ assert.deepEqual(sendLobbyChat(), { ok: false, reason: "chat_off" });
   assert.deepEqual(lobbyChatOverheadText(9, clock.now()), { text: "Hi all", textColor: "#ff0000" });
   assert.equal(lobbyChatOverheadText(10, clock.now()), null);
 
-  // Left the lobby: nothing again.
+  // Left the lobby (for a fight): no input, the lines kept.
   off();
+  presence.stop();
   setLobbyChatSource(null);
   assert.equal(getLobbyChatSnapshot().available, false);
+  assert.equal(getLobbyChatSnapshot().lines.length, 3);
+  // The session stopped (signed out): nothing again.
+  presence.session.stop();
   assert.equal(getLobbyChatSnapshot().lines.length, 0);
-  presence.stop();
 }
 
 // The welcome with chat off: our name, no input line.
@@ -188,7 +191,7 @@ assert.deepEqual(sendLobbyChat(), { ok: false, reason: "chat_off" });
   assert.equal(key("h", { isComposing: true }), false);
   assert.equal(chatKeyStartsTyping({ key: "h" }, undefined), true);
   setLobbyChatSource(null);
-  assert.equal(chatKeyStartsTyping({ key: "h" }), false, "outside the lobby a letter keeps its hotkey");
+  assert.equal(chatKeyStartsTyping({ key: "h" }), true, "outside the lobby a letter types too");
 }
 
 assert.equal(clampDraft("a😀b", 2), "a😀");
@@ -255,7 +258,7 @@ assert.equal(clampDraft(5, 2), "");
   let snap = getLobbyChatSnapshot();
   assert.equal(snap.name, "Guest-Bob");
   assert.equal(snap.available, true);
-  assert.equal(chatKeyStartsTyping({ key: "h" }), false);
+  assert.equal(chatKeyStartsTyping({ key: "h" }), true);
 
   message({ t: "clan_chat", id: 3, name: "Ann", text: "hi all", tick: 1 });
   snap = getLobbyChatSnapshot();
@@ -280,12 +283,27 @@ assert.equal(clampDraft(5, 2), "");
   assert.equal(clanSent.length, 2);
   assert.equal(getLobbyChatSnapshot().lines.at(-1).segments[0].text, PUBLIC_CHAT_LOBBY_ONLY);
   assert.equal(getLobbyChatSnapshot().draft, "hello");
+  // With the Clan stone selected: the line goes to the clan, "//" or not.
+  setLobbyChatTab("clan");
+  assert.equal(sendLobbyChat().ok, true);
+  setLobbyChatDraft("//gz");
+  assert.equal(sendLobbyChat().ok, true);
+  assert.deepEqual(clanSent.slice(2), ["hello", "gz"]);
+  setLobbyChatTab("all");
+  // "/gc " as "//"; "/gcse" is not a prefix.
+  setLobbyChatDraft("/gc ty all");
+  assert.equal(sendLobbyChat().ok, true);
+  setLobbyChatDraft("/GC wb");
+  assert.equal(sendLobbyChat().ok, true);
+  assert.deepEqual(clanSent.slice(4), ["ty all", "wb"]);
+  setLobbyChatDraft("/gcse");
+  assert.equal(sendLobbyChat().reason, "not_in_lobby");
   setLobbyChatDraft("");
 
   // The stones: clan only on Clan; Game without it; All every line.
   const lines = getLobbyChatSnapshot().lines;
   assert.deepEqual(chatboxTabLines(lines, "clan").map((e) => e.kind), ["clan"]);
-  assert.deepEqual(chatboxTabLines(lines, "game").map((e) => e.kind), ["game", "game"]);
+  assert.deepEqual(chatboxTabLines(lines, "game").map((e) => e.kind), ["game", "game", "game"]);
   assert.equal(chatboxTabLines(lines, "all"), lines);
 
   // In the lobby: the lobby's lines and the clan's, by time.
