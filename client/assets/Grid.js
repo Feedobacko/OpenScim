@@ -10639,6 +10639,59 @@ var STANDARD_GRID = [
   IPe("lvl_7_enchant", "Lvl-7 Enchant", "utility", 93, [RUNE_ITEM_IDS.blood, RUNE_ITEM_IDS.cosmic, RUNE_ITEM_IDS.soul]),
   standardCombatSpell("Fire Surge"),
 ];
+// The Lunar spellbook (WIKI: Lunar spellbook): its 46 spells in level order, ties in the wiki's order (inferred, as
+// the other grids: the wiki gives no interface order). Vengeance is cast (client/engine/vengeance.js); the rest show,
+// unavailable, as the other books' do. The categories are inferred: Vengeance and Vengeance Other are combat, the
+// teleports teleports, the rest utility. The home teleport, Minigame Teleport and Teleport to Target take the icons
+// the other books use (the pack's Lunar folder has none for them).
+var LUNAR_GRID = [
+  IPe("home_teleport", "Lunar Home Teleport", "teleport", 1, [], true),
+  IPe("minigame_teleport", "Minigame Teleport", "teleport", 1, []),
+  IPe("bake_pie", "Bake Pie", "utility", 65, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.fire, RUNE_ITEM_IDS.water]),
+  IPe("geomancy", "Geomancy", "utility", 65, [RUNE_ITEM_IDS.nature, RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth]),
+  IPe("monster_examine", "Monster Examine", "utility", 66, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.cosmic, RUNE_ITEM_IDS.mind]),
+  IPe("cure_plant", "Cure Plant", "utility", 66, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth]),
+  IPe("npc_contact", "Astral Contact", "utility", 67, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.cosmic, RUNE_ITEM_IDS.air]),
+  IPe("cure_other", "Cure Other", "utility", 68, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.earth]),
+  IPe("humidify", "Humidify", "utility", 68, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.water, RUNE_ITEM_IDS.fire]),
+  IPe("moonclan_teleport", "Moonclan Teleport", "teleport", 69, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.earth]),
+  IPe("tele_group_moonclan", "Tele Group Moonclan", "teleport", 70, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.earth]),
+  IPe("cure_me", "Cure Me", "utility", 71, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.cosmic]),
+  IPe("ourania_teleport", "Ourania Teleport", "teleport", 71, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.earth]),
+  IPe("hunter_kit", "Hunter Kit", "utility", 71, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth]),
+  IPe("waterbirth_teleport", "Waterbirth Teleport", "teleport", 72, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("tele_group_waterbirth", "Tele Group Waterbirth", "teleport", 73, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("cure_group", "Cure Group", "utility", 74, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.cosmic]),
+  IPe("stat_spy", "Stat Spy", "utility", 75, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.cosmic, RUNE_ITEM_IDS.body]),
+  IPe("barbarian_teleport", "Barbarian Teleport", "teleport", 75, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.fire]),
+  IPe("tele_group_barbarian", "Tele Group Barbarian", "teleport", 76, [RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.fire, RUNE_ITEM_IDS.astral]),
+  IPe("spin_flax", "Spin Flax", "utility", 76, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.nature, RUNE_ITEM_IDS.air]),
+  IPe("superglass_make", "Superglass Make", "utility", 77, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.fire, RUNE_ITEM_IDS.air]),
+  IPe("khazard_teleport", "Khazard Teleport", "teleport", 78, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("tan_leather", "Tan Leather", "utility", 78, [RUNE_ITEM_IDS.nature, RUNE_ITEM_IDS.fire, RUNE_ITEM_IDS.astral]),
+  IPe("dream", "Dream", "utility", 79, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.cosmic, RUNE_ITEM_IDS.body]),
+  IPe("tele_group_khazard", "Tele Group Khazard", "teleport", 79, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("string_jewellery", "String Jewellery", "utility", 80, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth, RUNE_ITEM_IDS.water]),
+  IPe("stat_restore_pot_share", "Stat Restore Pot Share", "utility", 81, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth, RUNE_ITEM_IDS.water]),
+  IPe("magic_imbue", "Magic Imbue", "utility", 82, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.fire, RUNE_ITEM_IDS.water]),
+  IPe("fertile_soil", "Fertile Soil", "utility", 83, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth, RUNE_ITEM_IDS.nature]),
+  IPe("boost_potion_share", "Boost Potion Share", "utility", 84, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth, RUNE_ITEM_IDS.water]),
+  IPe("fishing_guild_teleport", "Fishing Guild Teleport", "teleport", 85, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("teleport_to_bounty_target", "Teleport to Target", "teleport", 85, [RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.chaos, RUNE_ITEM_IDS.death]),
+  IPe("tele_group_fishing_guild", "Tele Group Fishing Guild", "teleport", 86, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("plank_make", "Plank Make", "utility", 86, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.nature, RUNE_ITEM_IDS.earth]),
+  IPe("catherby_teleport", "Catherby Teleport", "teleport", 87, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("tele_group_catherby", "Tele Group Catherby", "teleport", 88, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("ice_plateau_teleport", "Ice Plateau Teleport", "teleport", 89, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("recharge_dragonstone", "Recharge Dragonstone", "utility", 89, [RUNE_ITEM_IDS.soul, RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.water]),
+  IPe("tele_group_ice_plateau", "Tele Group Ice Plateau", "teleport", 90, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.water]),
+  IPe("energy_transfer", "Energy Transfer", "utility", 91, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.nature]),
+  IPe("heal_other", "Heal Other", "utility", 92, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.blood]),
+  IPe("vengeance_other", "Vengeance Other", "combat", 93, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth, RUNE_ITEM_IDS.death]),
+  IPe("vengeance", "Vengeance", "combat", getRequiredMagicLevel("Vengeance"), getSpellRuneTypes("Vengeance"), true),
+  IPe("heal_group", "Heal Group", "utility", 95, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.blood]),
+  IPe("spellbook_swap", "Spellbook Swap", "utility", 96, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.cosmic, RUNE_ITEM_IDS.law]),
+];
 function FPe() {
   return "/assets/ui/packs/" + uie() + "/spells";
 }
@@ -10671,8 +10724,8 @@ var SPELLBOOKS = {
     return {
       type: "lunar",
       iconDir: FPe() + "/lunar_spell",
-      grid: [],
-      available: false,
+      grid: LUNAR_GRID,
+      available: true,
     };
   },
 };
@@ -22912,6 +22965,16 @@ function useSimulationWiring({
           fm.current.injectAction({
             type: "castDeathCharge",
           });
+          fp(fm.current.getState());
+        });
+      }
+    },
+    // Vengeance, of the Lunar spellbook (client/engine/vengeance.js).
+    handleVengeanceCast: () => {
+      if (!gM.replayMode) {
+        gs(() => {
+          gM.recordAction({ type: "castVengeance" });
+          fm.current.injectAction({ type: "castVengeance" });
           fp(fm.current.getState());
         });
       }
@@ -38238,6 +38301,7 @@ var SpellbookContent = ({
   onHomeTeleportCast: onHomeTeleportCast,
   onDeathChargeCast: onDeathChargeCast,
   onThrallCast: onThrallCast,
+  onVengeanceCast: onVengeanceCast,
   onReplayCursorClick: onReplayCursorClick,
   runeContext: runeContext,
   armedSpell: eG = null,
@@ -38468,6 +38532,8 @@ var SpellbookContent = ({
   fw.current = onDeathChargeCast;
   const thrallCastRef = (0, pn.useRef)(onThrallCast);
   thrallCastRef.current = onThrallCast;
+  const vengeanceCastRef = (0, pn.useRef)(onVengeanceCast);
+  vengeanceCastRef.current = onVengeanceCast;
   const fx = (0, pn.useRef)(ez);
   fx.current = ez;
   const fy = (0, pn.useRef)(runeContext);
@@ -38653,6 +38719,8 @@ var SpellbookContent = ({
               fw.current?.();
             } else if (fS.label.startsWith("Resurrect Greater ")) {
               thrallCastRef.current?.(fS.label);
+            } else if ("Vengeance" === fS.label) {
+              vengeanceCastRef.current?.();
             } else if ("home_teleport" === fS.icon) {
               fv.current?.();
             }
@@ -38843,6 +38911,7 @@ var SpellbookContent = ({
                   fO ||
                   "Mark of Darkness" === fH.label ||
                   "Death Charge" === fH.label ||
+                  "Vengeance" === fH.label ||
                   isThrall;
                 const fQ = OPe(fH, runeContext);
                 const fR = fQ
@@ -38854,7 +38923,9 @@ var SpellbookContent = ({
                         ? onDeathChargeCast
                         : isThrall && onThrallCast
                           ? () => onThrallCast(fH.label)
-                          : undefined
+                          : "Vengeance" === fH.label
+                            ? onVengeanceCast
+                            : undefined
                   : undefined;
                 const fS = f0.aRqgA(!fP, fQ) && "combat" === fH.category;
                 const fU = eG === fH.label;
@@ -52108,6 +52179,7 @@ var GamePanel = Q$e(
     onMarkOfDarknessCast: onMarkOfDarknessCast,
     onDeathChargeCast: onDeathChargeCast,
     onThrallCast: onThrallCast,
+    onVengeanceCast: onVengeanceCast,
     onHomeTeleportCast: onHomeTeleportCast,
     inventory: inventory,
     inventoryPreviewResetToken: inventoryPreviewResetToken,
@@ -52846,6 +52918,7 @@ var GamePanel = Q$e(
             onMarkOfDarknessCast: onMarkOfDarknessCast,
             onDeathChargeCast: onDeathChargeCast,
             onThrallCast: onThrallCast,
+            onVengeanceCast: onVengeanceCast,
             onHomeTeleportCast: onHomeTeleportCast,
             onReplayCursorClick: onReplayCursorClick,
             reorderMode: hi,
@@ -54389,6 +54462,7 @@ var Grid = (ez) => {
     onMarkOfDarknessCast: onMarkOfDarknessCast,
     onDeathChargeCast: onDeathChargeCast,
     onThrallCast: onThrallCast,
+    onVengeanceCast: onVengeanceCast,
     onRunToggle: onRunToggle,
     onSpecialAttackToggle: onSpecialAttackToggle,
     onAttackStyleChange: onAttackStyleChange,
@@ -56683,6 +56757,7 @@ var Grid = (ez) => {
                           onMarkOfDarknessCast: onMarkOfDarknessCast,
                           onDeathChargeCast: onDeathChargeCast,
                           onThrallCast: onThrallCast,
+                          onVengeanceCast: onVengeanceCast,
                           onHomeTeleportCast:
                             encounterKind !== "lobby"
                               ? onReturnToLobby

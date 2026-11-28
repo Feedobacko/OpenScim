@@ -8100,6 +8100,7 @@ var RUNE_GROUPS = [
     RUNE_ITEM_IDS.nature,
     RUNE_ITEM_IDS.law,
     RUNE_ITEM_IDS.death,
+    RUNE_ITEM_IDS.astral, // WIKI: Runes, after death; Vengeance's (Lunar)
     RUNE_ITEM_IDS.blood,
     RUNE_ITEM_IDS.soul,
     RUNE_ITEM_IDS.wrath,
@@ -17789,6 +17790,7 @@ function Ppe({
     handleMarkOfDarknessCast: handleMarkOfDarknessCast,
     handleDeathChargeCast: handleDeathChargeCast,
     handleThrallCast: handleThrallCast,
+    handleVengeanceCast: handleVengeanceCast,
     handleMechanicsConfigChange: handleMechanicsConfigChange,
     setupContext: setupContext,
     handleQuickPrayerToggle: handleQuickPrayerToggle,
@@ -18076,6 +18078,7 @@ function Ppe({
       onMarkOfDarknessCast: handleMarkOfDarknessCast,
       onDeathChargeCast: handleDeathChargeCast,
       onThrallCast: handleThrallCast,
+      onVengeanceCast: handleVengeanceCast,
       onMechanicsConfigChange: handleMechanicsConfigChange,
       onOffensivePrayerChange: handleOffensivePrayerChange,
       onIndependentPrayerChange: handleIndependentPrayerChange,
@@ -18187,6 +18190,7 @@ function Ppe({
       handleMarkOfDarknessCast,
       handleDeathChargeCast,
       handleThrallCast,
+      handleVengeanceCast,
       handleMechanicsConfigChange,
       setupContext,
       handleQuickPrayerToggle,
@@ -50008,6 +50012,7 @@ function AppShell({ devHarness: devHarness } = {}) {
     handleMarkOfDarknessCast: handleMarkOfDarknessCast,
     handleDeathChargeCast: handleDeathChargeCast,
     handleThrallCast: handleThrallCast,
+    handleVengeanceCast: handleVengeanceCast,
     handleQuickPrayerToggle: handleQuickPrayerToggle,
     handleOffensivePrayerChange: handleOffensivePrayerChange,
     handleIndependentPrayerChange: handleIndependentPrayerChange,
@@ -52836,6 +52841,8 @@ function AppShell({ devHarness: devHarness } = {}) {
                                       handleDeathChargeCast,
                                     handleThrallCast:
                                       handleThrallCast,
+                                    handleVengeanceCast:
+                                      handleVengeanceCast,
                                     handleMechanicsConfigChange:
                                       handleMechanicsConfigChange,
                                     setupContext: rP,

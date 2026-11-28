@@ -44242,6 +44242,11 @@ var UIOverlayRenderer = class e {
     );
   }
   kL(a, t, n, s) {
+    // The player is no NPC: its text stands where its own chat does (playerOverheadPoint, set as the frame is drawn).
+    if (a.actorId === "player") {
+      const point = this.playerOverheadPoint;
+      return point ? { screenX: Math.round(point.x), screenY: Math.round(point.y) } : null;
+    }
     const r = n.npcs.find((e) => e.id === a.actorId);
     if (!r) {
       return null;
@@ -48156,6 +48161,12 @@ var SceneCompositor = class e {
     };
     this.uiOverlayRenderer.setNpcOverlayHeights(Y);
     this.uiOverlayRenderer.update(currentTick, A);
+    // Where the player is drawn, for an overhead text anchored on the player (an encounter's "*yawn*", Vengeance's
+    // "Taste vengeance!"): the point the player's own chat hangs from (drawLobbyChat).
+    const playerCenter = this.lastPlayerVisualCenter;
+    this.uiOverlayRenderer.playerOverheadPoint = playerCenter
+      ? this.uiOverlayRenderer.playerChatAnchor(uiCamera, [playerCenter[0] - 0.5, playerCenter[1] - 0.5], this.playerAnimController?.posedModelHeight, this.xH() * 128)
+      : null;
     this.uiOverlayRenderer.buildOverheadTexts(
       n,
       uiCamera,
