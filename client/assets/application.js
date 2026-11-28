@@ -39345,7 +39345,7 @@ function useEncounterManager({
     const { x: iq, y: ir } = i0;
     let is = false;
     cacheManagerRef.current
-      .loadMapLocs(iq, ir, i1)
+      .loadMapLocs(iq, ir, i1, hY?.floorLevel)
       .then((it) => {
         if (!is) {
           hD({
@@ -39388,6 +39388,7 @@ function useEncounterManager({
         seedX: it[0],
         seedY: it[1],
         mapSquareOffsets: ir.mapSquareOffsets,
+        floorLevel: ir.floorLevel,
         extraLocs: iu,
         excludedStaticLocIds: ir.collision?.excludedStaticLocIds,
       })
