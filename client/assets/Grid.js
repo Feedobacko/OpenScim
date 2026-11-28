@@ -8,6 +8,7 @@ import { lobbyBeforeTick, lobbyAfterTick, followRemotePlayer, lobbyLink, lobbyFo
 import { startBackgroundBeat } from "/net/backgroundBeat.js";
 import { subscribeLobbyChat, getLobbyChatSnapshot, setLobbyChatDraft, sendLobbyChat, chatKeyStartsTyping, createChatboxMerge, PUBLIC_CHAT_MODES, setLobbyChatFilter, CHAT_VIEW_TABS, setLobbyChatTab, chatboxTabLines, clearLobbyChatHistory } from "/net/lobbyChat.js";
 import { combatLevelColor } from "/util/combatLevelColor.js";
+import { ClanPanel } from "/ui/clanPanel.js";
 import { replayMarkerStore, findUndoFrameIndex, addMarker, isOnTimeline, pickMarker, pickAutoMarker, nameNewAutoMarkers, describeMarker, isRollbackHeld, holdAfterRollback, releaseRollback, showReplayMessage } from "/replay/markers.js";
 import { createTickLogPanel } from "/replay/tickLogPanel.js";
 import { createTraceStrip } from "/replay/traceStrip.js";
@@ -4047,6 +4048,9 @@ var nxe = {
   },
   get settings() {
     return rae("tabs/options.png");
+  },
+  get clanChat() {
+    return rae("tabs/clan_chat.png");
   },
 };
 var oxe = {
@@ -8881,6 +8885,7 @@ function ReplayPresentationStateSchema(ez) {
         "prayer",
         "equipment",
         "settings",
+        "clanChat",
       ]),
       compactOrbsEnabled: zBoolean(),
       compactOrbsLayout: zEnum(["vertical", "horizontal", "horizontal-wide"]),
@@ -27340,6 +27345,9 @@ var TOe = XCe.x + 3;
 var OPAQUE_INK = {
   message: "#000000",
   publicText: "#0000ff",
+  // WIKI (Chat Interface): a clan line is "[channel] Name: text", the text dark red, the channel blue; to confirm by OBS.
+  clanText: "#7f0000",
+  channel: "#0000ff",
   caret: "#0000ff",
   shadow: false,
   highlights: {
@@ -27350,6 +27358,9 @@ var OPAQUE_INK = {
 var TRANSPARENT_INK = {
   message: "#ffffff",
   publicText: "#9090ff",
+  // WIKI (Chat Interface), the transparent chatbox's; to confirm by OBS.
+  clanText: "#ef5050",
+  channel: "#9090ff",
   caret: "#9090ff",
   shadow: true,
   highlights: {},
@@ -27384,6 +27395,17 @@ function AOe({ segments: segments, ink: eA }) {
   );
 }
 var ChatLine = (0, pn.memo)(function ({ entry: entry, scale: scale, ink: eB }) {
+  // The clan's line (client/net/lobbyChat.js): "[channel] Name: text".
+  if ("clan" === entry.kind) {
+    return (0, wn.jsxs)("div", {
+      className: "chatbox__line chatbox__line--speaker chatbox__line--clan",
+      children: [
+        (0, wn.jsxs)("span", { className: "chatbox__channel", style: { color: eB.channel, whiteSpace: "nowrap", flex: "none", marginRight: scale * 3 }, children: ["[", (0, wn.jsx)("bdi", { children: entry.channel }), "] "] }),
+        (0, wn.jsxs)("span", { className: "chatbox__speaker", style: { marginRight: scale * 3 }, children: [(0, wn.jsx)("bdi", { children: entry.speaker }), ": "] }),
+        (0, wn.jsx)("span", { className: "chatbox__said", style: { color: eB.clanText }, children: (0, wn.jsx)(AOe, { segments: entry.segments, ink: eB }) }),
+      ],
+    });
+  }
   if ("public" === entry.kind && entry.speaker !== undefined) {
     return (0, wn.jsxs)("div", {
       className: "chatbox__line chatbox__line--speaker",
@@ -35587,6 +35609,7 @@ var Poe = {
   combat: "combat",
   skills: "skills",
   settings: "settings",
+  clanChat: "clanChat",
 };
 var RDe = (ez) => ({
   x: ez.x,
@@ -52909,6 +52932,9 @@ var GamePanel = Q$e(
           return (0, wn.jsx)(SkillsContent, {
             stats: simulationState?.stats,
           });
+        // The site's clan (client/ui/clanPanel.js).
+        case "clanChat":
+          return (0, wn.jsx)(ClanPanel, {});
         case "spellbook":
           return (0, wn.jsx)(SpellbookContent, {
             spellbook: spellbook,
@@ -53064,6 +53090,15 @@ var GamePanel = Q$e(
           icon: nxe.spellbook,
           label: "Spellbook",
           contextMenu: hW,
+        },
+        // OBS (the game's toplevel interface): Clan Chat is side stone 7, the first of the bottom row; RSPSApp/tsps
+        // client/game/keybindingTabs.ts lists the same order.
+        {
+          tab: "clanChat",
+          row: "bottom",
+          slot: 0,
+          icon: nxe.clanChat,
+          label: "Clan Chat",
         },
         {
           tab: "settings",
