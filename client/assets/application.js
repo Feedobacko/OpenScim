@@ -11429,6 +11429,7 @@ var EquipmentSettings = ({
   ammo: ammo,
   selectedSlot: selectedSlot,
   onEquipmentSlotClick: onEquipmentSlotClick,
+  onEquipmentSlotClear: onEquipmentSlotClear,
   cellProps: cellProps,
   onKeyDown: onKeyDown,
 }) =>
@@ -11571,6 +11572,10 @@ var EquipmentSettings = ({
             "aria-haspopup": "dialog",
             "aria-label": hp,
             onClick: (hr) => onEquipmentSlotClick(h8.id, hr.currentTarget),
+            onContextMenu: onEquipmentSlotClear && ((hr) => {
+              hr.preventDefault();
+              onEquipmentSlotClear(h8.id);
+            }),
             children: [
               (0, jsxRuntime.jsx)("span", {
                 className: "equip-slot-label",
@@ -15467,6 +15472,71 @@ var EncounterLoadoutSection = ({
       },
     });
   };
+  const setGearSlot = (j1, j2) => {
+    const j3 = {
+      ...encounterEquipment,
+    };
+    if (j2 === undefined) {
+      delete j3[j1];
+    } else {
+      j3[j1] = j2;
+    }
+    if (j1 === "weapon" && rce(j3.weapon)) {
+      delete j3.shield;
+    }
+    if ("shield" === j1 && undefined !== j3.shield && rce(j3.weapon)) {
+      delete j3.weapon;
+    }
+    i0();
+    i1({
+      ...ib,
+      equipment: j3,
+    });
+  };
+  const setInventorySlot = (j1, j2) => {
+    const j3 = [...hm];
+    const j4 = j3[j1]?.id;
+    j3[j1] =
+      j2 === undefined
+        ? null
+        : {
+            id: j2,
+          };
+    i0();
+    const j5 = cde(j4) || cde(j2);
+    if (j5) {
+      hQ(null);
+    }
+    i1({
+      ...ib,
+      inventory: j3,
+      supplies: j5
+        ? {
+            ...ib.supplies,
+            runePouch: dde(j3, ib.supplies.runePouch),
+          }
+        : ib.supplies,
+    });
+  };
+  // A right click on a slot of the setup empties it, as its picker's Clear does, without opening the picker. An
+  // open picker closes: the slot it edits may be the one emptied.
+  const clearSetupSlot = (target) => {
+    hO(null);
+    switch (target.kind) {
+      case "gear":
+        if (encounterEquipment[target.slot] !== undefined) setGearSlot(target.slot, undefined);
+        return;
+      case "ammo":
+        if (supplies?.equippedAmmo?.id !== undefined) iT(undefined);
+        return;
+      case "quiverAmmo":
+        if (supplies?.quiverAmmo?.id !== undefined) iU(undefined);
+        return;
+      case "inventory":
+        if (hm[target.index]) setInventorySlot(target.index, undefined);
+        return;
+    }
+  };
   const iW = (iX) =>
     (iX === undefined ? undefined : (gde(iX)?.name ?? tce(iX)?.name)) ??
     "Unsupported item";
@@ -15832,6 +15902,14 @@ var EncounterLoadoutSection = ({
                         iY,
                       );
                     },
+                    onEquipmentSlotClear: (iX) =>
+                      clearSetupSlot(
+                        "ammo" === iX
+                          ? { kind: "ammo" }
+                          : "quiverAmmo" === iX
+                            ? { kind: "quiverAmmo" }
+                            : { kind: "gear", slot: iX },
+                      ),
                     cellProps: hs.cellProps,
                     onKeyDown: hs.onKeyDown,
                   }),
@@ -15930,6 +16008,13 @@ var EncounterLoadoutSection = ({
                                   },
                                   jc.currentTarget,
                                 ),
+                              onContextMenu: (jc) => {
+                                jc.preventDefault();
+                                clearSetupSlot({
+                                  kind: "inventory",
+                                  index: iY,
+                                });
+                              },
                               children: j5
                                 ? (0, jsxRuntime.jsx)(LoadoutUnverifiedBadge, {
                                     notice: j5,
@@ -15958,7 +16043,7 @@ var EncounterLoadoutSection = ({
               (0, jsxRuntime.jsxs)("p", {
                 className: "loadout-editor-guidance",
                 children: [
-                  "Select a slot to change it.",
+                  "Select a slot to change it; right-click to empty it.",
                   inventory
                     ? " Drag an item to another slot to swap them."
                     : "",
@@ -16069,32 +16154,7 @@ var EncounterLoadoutSection = ({
                   src: d2[target.slot],
                   alt: "",
                 }),
-                onChoose: (j0) =>
-                  ((j1, j2) => {
-                    const j3 = {
-                      ...encounterEquipment,
-                    };
-                    if (j2 === undefined) {
-                      delete j3[j1];
-                    } else {
-                      j3[j1] = j2;
-                    }
-                    if (j1 === "weapon" && rce(j3.weapon)) {
-                      delete j3.shield;
-                    }
-                    if (
-                      "shield" === j1 &&
-                      undefined !== j3.shield &&
-                      rce(j3.weapon)
-                    ) {
-                      delete j3.weapon;
-                    }
-                    i0();
-                    i1({
-                      ...ib,
-                      equipment: j3,
-                    });
-                  })(target.slot, j0),
+                onChoose: (j0) => setGearSlot(target.slot, j0),
                 onDismiss: hZ,
               },
               slotKey(target),
@@ -16153,32 +16213,7 @@ var EncounterLoadoutSection = ({
                 catalogNoun: "inventory item",
                 catalog: buildCatalog().items,
                 currentItemId: hm[target.index]?.id,
-                onChoose: (j0) =>
-                  ((j1, j2) => {
-                    const j3 = [...hm];
-                    const j4 = j3[j1]?.id;
-                    j3[j1] =
-                      j2 === undefined
-                        ? null
-                        : {
-                            id: j2,
-                          };
-                    i0();
-                    const j5 = cde(j4) || cde(j2);
-                    if (j5) {
-                      hQ(null);
-                    }
-                    i1({
-                      ...ib,
-                      inventory: j3,
-                      supplies: j5
-                        ? {
-                            ...ib.supplies,
-                            runePouch: dde(j3, ib.supplies.runePouch),
-                          }
-                        : ib.supplies,
-                    });
-                  })(target.index, j0),
+                onChoose: (j0) => setInventorySlot(target.index, j0),
                 onDismiss: hZ,
               },
               slotKey(target),
