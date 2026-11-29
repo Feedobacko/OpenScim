@@ -25,6 +25,11 @@ assert.match(block, /IPe\("vengeance", "Vengeance", "combat", getRequiredMagicLe
 assert.match(grid, /"Vengeance" === fS\.label\) \{\s*vengeanceCastRef\.current\?\.\(\);/);
 assert.match(grid, /handleVengeanceCast: \(\) => \{[\s\S]{0,200}injectAction\(\{ type: "castVengeance" \}\)/);
 
+// Greyed on its cooldown (WIKI: "the spell icon will be greyed out if the spell is on cooldown"): the tab's rune context
+// carries the engine's cooldown, and the check that lights an icon (and lets a click cast) refuses while it runs.
+assert.match(grid, /vengeanceCooldownTicks: simulationState\.combatTimers\?\.vengeanceCooldownTicks \?\? 0,/);
+assert.match(grid, /function OPe\(ez, eA\) \{\s*\/\/[^\n]*\n\s*if \(ez\.label === "Vengeance" && eA\?\.vengeanceCooldownTicks > 0\) \{\s*return false;/);
+
 // Four icons each, from the manifest (npm run assets fetches them).
 const manifest = new Set(JSON.parse(fs.readFileSync(new URL("../tools/assets/manifest.json", import.meta.url), "utf8")).files.map((file) => file.path));
 for (const { icon } of spells) {

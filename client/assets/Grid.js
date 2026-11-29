@@ -10241,6 +10241,10 @@ function EPe(ez) {
   return true === ez.supported || ("combat" === ez.category && isSupportedCombatSpell(ez.label));
 }
 function OPe(ez, eA) {
+  // WIKI (Vengeance): "the spell icon will be greyed out if the spell is on cooldown".
+  if (ez.label === "Vengeance" && eA?.vengeanceCooldownTicks > 0) {
+    return false;
+  }
   return (
     (!eA || !!hasMagicLevelForSpell(ez.label, eA.magicLevel)) &&
     (ez.supported === true
@@ -56965,6 +56969,8 @@ var Grid = (ez) => {
                             runePouch:
                               simulationState.playerCombatSupplies.runePouch,
                             magicLevel: simulationState.stats.magic.current,
+                            // Vengeance's cooldown (client/engine/vengeance.js): its icon is greyed while it runs.
+                            vengeanceCooldownTicks: simulationState.combatTimers?.vengeanceCooldownTicks ?? 0,
                           },
                           objTypeLoader: objTypeLoader,
                           enumTypeLoader: enumTypeLoader,

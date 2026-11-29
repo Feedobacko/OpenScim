@@ -48,7 +48,7 @@ try {
   await page.waitForFunction(() => engine.player().combatTimers.vengeanceActive === true, null, { timeout: 10000 });
   const cooldown = await page.evaluate(() => engine.player().combatTimers.vengeanceCooldownTicks);
   assert.ok(cooldown > 40 && cooldown <= 50, `cooldown ${cooldown}`);
-  // A second click on its cooldown is refused.
+  // A second click on its cooldown is refused (the tab greys its icon then: test-lunar-spellbook-grid.mjs).
   await page.locator('button[data-spell="vengeance"]').click();
   await page.waitForTimeout(1200);
   assert.equal(await page.evaluate(() => casts), 1);
