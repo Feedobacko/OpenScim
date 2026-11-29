@@ -15,6 +15,9 @@ import { defenceTrackerStore, setDefenceTrackerEngine } from "/plugins/defenceTr
 import { replayMarkerStore, listenForReplayKeys } from "/replay/markers.js";
 import { attackTimerMetronomeStore, setAttackTimerHdHealthBars } from "/plugins/attackTimerMetronome.js";
 if (typeof window !== "undefined") listenForBlindfold(window);
+import { wasdCameraStore, listenForWasdCamera } from "/plugins/wasdCamera.js";
+// WASD Camera listens first of the page's key listeners, so a camera key reaches the others as its arrow.
+if (typeof window !== "undefined") listenForWasdCamera(window);
 import { showPluginsPausedHint } from "/plugins/pluginsPausedHint.js";
 import { setLobbyPresenceActive, setSiteSessionActive, stopLobbyFollow } from "/net/lobbyLink.js";
 import { thrallSpells, THRALL_END_SOUND_ID } from "/engine/thralls.js";
@@ -22098,6 +22101,13 @@ var Yme = [
     ...blindfoldStore.options.map((option) =>
       _me("blindfold", "Blindfold", option.label, { description: option.info, keywords: [] }),
     ),
+    plugin("wasdCamera", "WASD Camera", {
+      description: "Press Enter to chat; until then W, A, S and D turn the camera.",
+      keywords: ["wasd", "camera", "press enter to chat", "chat lock", "key remapping", "remap", "arrow keys"],
+    }),
+    ...wasdCameraStore.options.map((option) =>
+      _me("wasdCamera", "WASD Camera", option.label, { description: option.info, keywords: [] }),
+    ),
     plugin("defenceTracker", "Defence Tracker", {
       description: "Shows the Defence level an NPC has left after the attacks that drain it, over its head and as an info box.",
       keywords: ["defence", "defense", "party defence", "dwh", "dragon warhammer", "bgs", "bandos godsword", "elder maul", "spec", "drain"],
@@ -28178,6 +28188,13 @@ var PluginsPanelContent = (0, React.memo)(
                           }),
                         ],
                       }),
+                    }),
+                    // WASD Camera keeps its own settings (client/plugins/wasdCamera.js).
+                    (0, jsxRuntime.jsx)(PluginStoreEntry, {
+                      label: "WASD Camera",
+                      store: wasdCameraStore,
+                      expanded: l6.wasdCamera,
+                      onToggleExpand: () => lx("wasdCamera"),
                     }),
                     (0, jsxRuntime.jsxs)(PluginRow, {
                       label: "XP Drops",

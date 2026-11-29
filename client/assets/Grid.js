@@ -6,6 +6,8 @@ import { getDefenceTrackerInfoboxes } from "/plugins/defenceTracker.js";
 import { pickLobbyObject } from "/lobby/gateways.js";
 import { lobbyBeforeTick, lobbyAfterTick, followRemotePlayer, lobbyLink, lobbyFollowFacing } from "/net/lobbyLink.js";
 import { startBackgroundBeat } from "/net/backgroundBeat.js";
+import { isChatLocked, setChatTyping, subscribeChatLock, unlocksChat, LOCKED_CHAT_TEXT, LOCKED_CHAT_COLOR, wasdCameraStore } from "/plugins/wasdCamera.js";
+const wasdCameraOn = () => wasdCameraStore.getState().enabled;
 import { subscribeLobbyChat, getLobbyChatSnapshot, setLobbyChatDraft, sendLobbyChat, chatKeyStartsTyping, createChatboxMerge, PUBLIC_CHAT_MODES, setLobbyChatFilter, CLAN_CHAT_MODES, setClanChatFilter, CHAT_VIEW_TABS, setLobbyChatTab, chatboxTabLines, clearLobbyChatHistory } from "/net/lobbyChat.js";
 import { combatLevelColor } from "/util/combatLevelColor.js";
 import { ClanPanel } from "/ui/clanPanel.js";
@@ -27470,10 +27472,17 @@ function EOe(ez) {
 // server's chat is on, a real input under it takes the keys: a character no keybind uses, Enter or Backspace pressed
 // outside any field goes to it; Enter sends, Escape leaves it. Its keys stop at the input (F1-F12 excepted), so no
 // hotkey of the page sees them.
+// WASD Camera (client/plugins/wasdCamera.js): while the chat is locked the line reads "Press Enter to Chat...",
+// and only Enter, "/" or ":" starts typing; Escape clears the line, and leaving the input locks it again.
 function LobbyChatInput({ chat: chat, ink: ink, width: width }) {
   const input = (0, pn.useRef)(null);
   const latest = (0, pn.useRef)(chat);
   latest.current = chat;
+  const [locked, setLocked] = (0, pn.useState)(isChatLocked);
+  (0, pn.useEffect)(() => {
+    setLocked(isChatLocked());
+    return subscribeChatLock(() => setLocked(isChatLocked()));
+  }, []);
   (0, pn.useEffect)(() => {
     if (!chat.available) {
       return;
@@ -27485,7 +27494,15 @@ function LobbyChatInput({ chat: chat, ink: ink, width: width }) {
       }
       const draft = latest.current.draft;
       const plain = !event.ctrlKey && !event.altKey && !event.metaKey;
-      if (plain && !event.shiftKey && event.key === "Enter") {
+      if (isChatLocked()) {
+        if (!unlocksChat(event)) {
+          return;
+        }
+        if (event.key !== "Enter") {
+          setLobbyChatDraft(draft + event.key);
+        }
+        el.focus();
+      } else if (plain && !event.shiftKey && event.key === "Enter") {
         if (draft.trim() === "") {
           el.focus();
         } else {
@@ -27518,8 +27535,11 @@ function LobbyChatInput({ chat: chat, ink: ink, width: width }) {
           ": ",
           (0, wn.jsxs)("span", {
             className: "chatbox__typed",
-            style: { color: ink.caret },
-            children: [(0, wn.jsx)("bdi", { children: chat.available ? chat.draft : "" }), "*"],
+            // Locked, the line is white (LOCKED_CHAT_COLOR), not the typing colour.
+            style: { color: locked ? LOCKED_CHAT_COLOR : ink.caret },
+            children: locked
+              ? [LOCKED_CHAT_TEXT]
+              : [(0, wn.jsx)("bdi", { children: chat.available ? chat.draft : "" }), "*"],
           }),
         ],
       }),
@@ -27534,6 +27554,8 @@ function LobbyChatInput({ chat: chat, ink: ink, width: width }) {
           value: chat.draft,
           style: { width: width },
           onChange: (event) => setLobbyChatDraft(event.target.value),
+          onFocus: () => setChatTyping(true),
+          onBlur: () => setChatTyping(false),
           onKeyDown: (event) => {
             if (/^F\d{1,2}$/.test(event.key)) {
               return;
@@ -27547,6 +27569,12 @@ function LobbyChatInput({ chat: chat, ink: ink, width: width }) {
               sendLobbyChat();
               event.currentTarget.blur();
             } else if (event.key === "Escape") {
+              event.preventDefault();
+              if (wasdCameraOn()) {
+                setLobbyChatDraft("");
+              }
+              event.currentTarget.blur();
+            } else if (event.key === "Backspace" && event.currentTarget.value === "" && wasdCameraOn()) {
               event.preventDefault();
               event.currentTarget.blur();
             } else if (event.key === "Tab") {
