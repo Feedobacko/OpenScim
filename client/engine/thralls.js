@@ -6,9 +6,28 @@
 // - Level 76, 10 fire, 5 blood and 1 cosmic rune (spells.js), and 6 prayer
 //   points, which the wiki's table calls the spell's cost: they are taken.
 //   The Book of the Dead is worn or carried.
-// - A thrall stays one tick per level of Magic as it is when cast (boosted).
-//   Another resurrection can be cast 16 ticks after the last; it replaces
-//   the thrall that is there.
+// - A thrall stays one tick per level of Magic as it is when cast (boosted),
+//   or twice as long with the Master Combat Achievements reward (not done
+//   here). Another resurrection can be cast 16 ticks after the last; it
+//   replaces the thrall that is there.
+// - OBS (REC): the ten Fractured Archive raids on outside.wiki (vaerric's
+//   seven, sendtherapy's ZpDI5RpfPGUVdqCxF8WUng, EjrQqf4kX6DKr-twvD2a9w and
+//   nWRWLSQJjIUNmfMTl-R2CQ), 130 greater ghosts, 14 skeletons and 1 zombie:
+//   - Each rose on its cast's tick beside its player and stayed 102 ticks
+//     (74 of them; the rest were replaced sooner, or stayed 201, twice and
+//     3, as with the reward): the wiki's 99 at Magic 99, and 3.
+//   - The first attack: a ghost's 8 ticks after it rose most often (71 of
+//     130), never sooner than 4; a skeleton's 4 (12 of 14); the one zombie's
+//     7, as it walked to its target (its 4 inferred, as the skeleton's).
+//     Every 4 after.
+//   - A ghost's hit (its summoner's own splats) lands the tick after its
+//     attack, at 0 to 7 tiles. A skeleton's arrow leaves 2 ticks into its
+//     attack and lands 1 to 2 ticks after a ghost's would (its projectile's
+//     cycles; WIKI: "1-2 ticks earlier (depending on distance)").
+//   - "You resurrect a greater ghostly thrall." 5 ticks after the cast, as
+//     it finished rising (28 of 28 of sendtherapy's), and "Your greater
+//     ghostly thrall returns to the grave." as it went. The skeleton's and
+//     the zombie's lines are the ghost's with their names (inferred).
 // - It attacks what the player attacks, every 4 ticks, for 0 to 3: it
 //   always hits and ignores defence. Its damage is the player's (it counts
 //   for the summoner), so its hits are queued with the player as source.
@@ -33,6 +52,8 @@ const THRALL_PRAYER_COST = 6;
 const THRALL_COOLDOWN_TICKS = 16;
 const THRALL_ATTACK_SPEED = 4;
 const THRALL_MAX_HIT = 3;
+const THRALL_EXTRA_TICKS = 3; // OBS: 102 ticks at Magic 99, 74 of 145 (the others replaced sooner, or the reward's 201)
+const THRALL_RISEN_MESSAGE_TICKS = 5; // OBS: 28 of 28 "You resurrect" lines, 5 ticks after the cast
 const RESURRECT_ANIMATION_ID = 8973;
 // The sounds the server sends (SoundEffectID: RESURRECT_GREATER_*_CAST_AND_FIRE
 // in thrallSpells, RESURRECT_END here). No thrall animation has sounds on its
@@ -52,6 +73,8 @@ const thrallSpells = {
     hitDelayTicks: 1,
     castSpotAnimId: 1873,
     castSoundId: 5063,
+    thrallName: "greater ghostly thrall",
+    firstAttackTicks: 8, // OBS: 71 of 130 ghosts
     idleSeqId: 894,
     attackSeqId: 11101,
     projectile: { spotAnimId: 1907, timing: projectileTimings.magic_spell },
@@ -65,6 +88,8 @@ const thrallSpells = {
     hitDelayTicks: 2,
     castSpotAnimId: 1874,
     castSoundId: 5048,
+    thrallName: "greater skeletal thrall",
+    firstAttackTicks: 4, // OBS: 12 of 14 skeletons
     idleSeqId: 13670,
     attackSeqId: 13672,
     projectile: { spotAnimId: 1906, timing: projectileTimings.arrow },
@@ -77,6 +102,8 @@ const thrallSpells = {
     hitDelayTicks: 1,
     castSpotAnimId: 1875,
     castSoundId: 5058,
+    thrallName: "greater zombified thrall",
+    firstAttackTicks: 4, // inferred: the skeleton's (the one zombie recorded walked first)
     idleSeqId: 13675,
     attackSeqId: 13681,
   },
@@ -128,8 +155,10 @@ function resurrectThrall(player, spellName, tick) {
     previousPosition: [...spawnTile],
     facing: player.facing,
     spawnTick: tick,
-    expiresTick: tick + player.stats.magic.current,
-    nextAttackTick: tick + 1,
+    // It rises on the tick after this one, the cast's (the cast comes between ticks).
+    expiresTick: tick + 1 + player.stats.magic.current + THRALL_EXTRA_TICKS,
+    nextAttackTick: tick + 1 + spell.firstAttackTicks,
+    risenMessageTick: tick + 1 + THRALL_RISEN_MESSAGE_TICKS,
   };
   const castEvent = { type: "spell_self_cast", animationId: RESURRECT_ANIMATION_ID, spotAnimId: spell.castSpotAnimId, soundId: spell.castSoundId };
   // ponytail: the thrall rises without its spawn animation (GHOST_UPDATE_THRALL_SPAWN and the skeleton's); played
@@ -179,13 +208,23 @@ function findThrallTarget(player, world, tick) {
  * to the player) and attacks it when in reach.
  */
 function runThrallTurn(player, { world, tick, random, combatSystem, tickEvents }) {
+  // OBS: the line and the sound of its going come the tick after it has gone (18 of 18 that ran their time).
+  const gone = player.thrallGone;
+  if (gone && tick >= gone.tick) {
+    delete player.thrallGone;
+    tickEvents.emit({ type: "game_message", kind: "game", segments: [{ text: "Your " + gone.thrallName + " returns to the grave." }] });
+    tickEvents.emit({ type: "thrall_despawned", soundId: THRALL_END_SOUND_ID });
+  }
   const thrall = player.thrall;
   if (!thrall) return;
+  const thrallName = thrallSpells[thrall.spellName].thrallName;
   if (!player.alive || tick >= thrall.expiresTick) {
     delete player.thrall;
-    tickEvents.emit({ type: "game_message", kind: "game", segments: [{ text: "Your thrall returns to the grave." }] });
-    tickEvents.emit({ type: "thrall_despawned", soundId: THRALL_END_SOUND_ID });
+    player.thrallGone = { tick: tick + 1, thrallName };
     return;
+  }
+  if (tick === thrall.risenMessageTick) {
+    tickEvents.emit({ type: "game_message", kind: "game", segments: [{ text: "You resurrect a " + thrallName + "." }] });
   }
   const spell = thrallSpells[thrall.spellName];
   const target = findThrallTarget(player, world, tick);

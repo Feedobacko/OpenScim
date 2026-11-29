@@ -149,6 +149,25 @@ function resolveCombatSeed(combatSeed) {
 var REDEMPTION_SPOT_ANIM_ID = spotAnimIds.VFX_PLAYER_REDEMPTION;
 var DEATH_CHARGE_SPOT_ANIM_ID = spotAnimIds.VFX_PLAYER_DEATH_CHARGE;
 var DEATH_CHARGE_UPGRADE_SPOT_ANIM_ID = spotAnimIds.VFX_PLAYER_DEATH_CHARGE_UPGRADE;
+// The game's lines for the Arceuus and Lunar self casts.
+// OBS (REC: sendtherapy's three Fractured Archive raids on outside.wiki): Death Charge's, upgraded ("your next two
+// foes"; the one foe's is the same line, inferred), its restore and its end 100 ticks after the cast, and
+// Vengeance's refusal on its cooldown. The game shows the Death Charge lines highlighted (mes_hl_pur); the colour
+// is not known here, so they are plain. WIKI (Mark of Darkness): its three lines.
+var spellMessages = {
+  deathCharge: "Upon the death of your next foe, some of your special attack energy will be restored.",
+  deathChargeDoubled: "Upon the death of your next two foes, some of your special attack energy will be restored.",
+  deathChargeRestored: "Some of your special attack energy has been restored.",
+  deathChargeFaded: "Your Death Charge has faded away.",
+  markOfDarkness: "You have placed a Mark of Darkness upon yourself.",
+  markOfDarknessEnding: "Your Mark of Darkness is about to run out.",
+  markOfDarknessFaded: "Your Mark of Darkness has faded away.",
+  vengeanceCooldown: "You can only cast vengeance spells every 30 seconds.",
+};
+var markOfDarknessWarningTicks = 10; // WIKI: "10 ticks before the spell expires"
+function spellMessage(text) {
+  return { type: "game_message", kind: "game", segments: [{ text }] };
+}
 var wearPosToEquipmentSlot = {
   0: "head",
   1: "cape",
@@ -2534,12 +2553,16 @@ var SimulationEngine = class {
         type: "status_effect_expired",
         effect: "mark_of_darkness",
       });
+      this.tickEvents.emit(spellMessage(spellMessages.markOfDarknessFaded));
+    } else if (markOfDarknessActiveTicks > markOfDarknessWarningTicks && player.combatTimers.markOfDarknessActiveTicks === markOfDarknessWarningTicks) {
+      this.tickEvents.emit(spellMessage(spellMessages.markOfDarknessEnding));
     }
     if (deathChargeWasActive && player.combatTimers.deathChargeActiveTicks === 0) {
       this.tickEvents.emit({
         type: "status_effect_expired",
         effect: "death_charge",
       });
+      this.tickEvents.emit(spellMessage(spellMessages.deathChargeFaded));
     }
     // Stat decay and recovery are counted against the tick before this one
     // (previousTick); Preserve and Rapid Restore against this tick.
@@ -2678,6 +2701,7 @@ var SimulationEngine = class {
         this.tickEvents.emit({
           type: "death_charge_proc",
         });
+        this.tickEvents.emit(spellMessage(spellMessages.deathChargeRestored));
       }
     }
     if (targetNpc && isLethal) {
@@ -2865,6 +2889,7 @@ var SimulationEngine = class {
         animationId: 8970,
         spotAnimId: 1852,
       });
+      this.tickEvents.emit(spellMessage(spellMessages.markOfDarkness));
     }
   }
   castDeathCharge() {
@@ -2882,6 +2907,7 @@ var SimulationEngine = class {
         animationId: 8970,
         spotAnimId: doubleDeathCharge ? DEATH_CHARGE_UPGRADE_SPOT_ANIM_ID : DEATH_CHARGE_SPOT_ANIM_ID,
       });
+      this.tickEvents.emit(spellMessage(doubleDeathCharge ? spellMessages.deathChargeDoubled : spellMessages.deathCharge));
     }
   }
   // Vengeance, of the Lunar spellbook (vengeance.js). Like Mark of Darkness it acts at once, between ticks: it
@@ -2900,6 +2926,7 @@ var SimulationEngine = class {
       return;
     }
     const activatedTimers = activateVengeance(player.combatTimers);
+    if (!activatedTimers) this.tickEvents.emit(spellMessage(spellMessages.vengeanceCooldown));
     if (activatedTimers) {
       player.combatTimers = activatedTimers;
       this.tickEvents.emit({ type: "vengeance_cast" });

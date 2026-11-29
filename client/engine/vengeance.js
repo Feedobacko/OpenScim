@@ -18,9 +18,9 @@ export const vengeanceOverheadTicks = 5; // inferred: as long as Minimus's lines
 
 // CACHE, by the game's names (RuneLite's gameval tables, runelite-api/.../gameval): the cast's animation
 // VENGEANCE_SPELL_ANIM_NOSTALLING (WIKI: since 6 June 2019 it no longer stops the player's walk outside PvP, so not
-// the STALLING one, 8317); the graphic QUEST_LUNAR_SPELLBOOK_VENGEANCE_SPOT_ANIM (726, Vengeance Other's, has the
-// same model and animation). WIKI: the sound, lunar_vengence, 2907.
-export const vengeanceCast = { animationId: 8316, spotAnimId: 725, soundId: 2907 };
+// the STALLING one, 8317). WIKI: the sound, lunar_vengence, 2907. OBS (REC: sendtherapy's three Fractured Archive
+// raids on outside.wiki): 25 casts, each animation 8316 with spot animation 726 (not 725) and area sound 2907.
+export const vengeanceCast = { animationId: 8316, spotAnimId: 726, soundId: 2907 };
 export const vengeanceExperience = 112; // WIKI: Vengeance, "exp = 112"
 
 /** The timers with Vengeance cast, or null while it is on cooldown. */

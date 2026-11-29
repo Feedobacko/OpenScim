@@ -44,8 +44,8 @@ async function ticksOf(change = {}) {
   assert.equal(ticks[1].cast, true);
   assert.equal(ticks[1].active, true);
   assert.equal(ticks[2].cast, false);
-  // Its animation, graphic and sound (CACHE, WIKI), as the other self casts play them; none for the refused cast.
-  assert.deepEqual(ticks[1].selfCast, [{ animationId: 8316, spotAnimId: 725, soundId: 2907 }]);
+  // Its animation, graphic and sound (CACHE, WIKI, OBS), as the other self casts play them; none for the refused cast.
+  assert.deepEqual(ticks[1].selfCast, [{ animationId: 8316, spotAnimId: 726, soundId: 2907 }]);
   assert.deepEqual(ticks[2].selfCast, []);
   // Its 112 Magic experience (WIKI), as a drop; none for the refused cast.
   assert.deepEqual(ticks[1].xp, [{ skill: "magic", amount: 112 }]);
