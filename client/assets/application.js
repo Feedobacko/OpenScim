@@ -37637,6 +37637,20 @@ var uwe = Rve(29591);
 var hwe = {
   melee_stab: 2501,
 };
+// A weapon style's own sounds, by its attack animation (weaponCategories.js): the Obligator's. OBS, sendtherapy's
+// three Fractured Archive raids on outside.wiki, the player's own: the Thrust (15123) with 12657, 12654 and 12655,
+// 11, 26 and 30 client cycles on (409 of 409); the Smash (15122) with 12652 and 12653, 6 and 30 on (5 of 5).
+var STYLE_ANIMATION_ATTACK_SOUNDS = {
+  15123: [
+    { id: 12657, delayCycles: 11 },
+    { id: 12654, delayCycles: 26 },
+    { id: 12655, delayCycles: 30 },
+  ],
+  15122: [
+    { id: 12652, delayCycles: 6 },
+    { id: 12653, delayCycles: 30 },
+  ],
+};
 var STYLE_ATTACK_SOUNDS = {
   11889: {
     melee_stab: 2562,
@@ -37877,6 +37891,10 @@ function vwe(h2) {
         return null;
       }
     }
+    const styleAnimationSounds = STYLE_ANIMATION_ATTACK_SOUNDS[h2.attackAnimationId];
+    if (styleAnimationSounds) {
+      return styleAnimationSounds;
+    }
     const h8 = (function (h9, ha) {
       return STYLE_ATTACK_SOUNDS[h9]?.[ha];
     })(h6, h2.attackKind);
@@ -38002,6 +38020,7 @@ var coreAudioRules = {
       ...Object.values(STYLE_ATTACK_SOUNDS).flatMap((h2) =>
         Object.values(h2).filter((h3) => typeof h3 == "number"),
       ),
+      ...Object.values(STYLE_ANIMATION_ATTACK_SOUNDS).flatMap((h2) => h2.map((h3) => h3.id)),
       ...Tve,
       ...Object.values(ANCIENT_SPELL_SOUNDS).flat(),
       178,

@@ -30919,6 +30919,8 @@ var KL = {
   // The Fractured Archive's weapons (CACHE: the TFA_HUMAN_* sequence names; the turns are the usual ones, inferred).
   // The crossbows fire from the left and the right in turn (TFA_HUMAN_ASCENSION_CROSSBOW_FIRE_LEFT/RIGHT_PVN);
   // only the left is drawn. The Obligator's styles have their own attack animations (weaponCategories.js).
+  // OBS (the Obligator's): its movement set as the Fractured Archive raids on outside.wiki record it (80 of 80):
+  // idle 15118, turns on the spot 15119, walk 15119, back 15120, sideways 15119 and run 15121.
   34681: { // Ascension crossbows
     idle: 15110,
     walk: 15111,
@@ -30941,10 +30943,10 @@ var KL = {
     walk: 15119,
     run: 15121,
     walkBack: 15120,
-    turnLeft: 821,
-    turnRight: 822,
-    turn180: 823,
-    standTurn: 823,
+    turnLeft: 15119,
+    turnRight: 15119,
+    turn180: 15119,
+    standTurn: 15119,
     shuffle: -1,
     attackStyle1: -1,
     attackStyle2: -1,
@@ -30958,10 +30960,10 @@ var KL = {
     walk: 15119,
     run: 15121,
     walkBack: 15120,
-    turnLeft: 821,
-    turnRight: 822,
-    turn180: 823,
-    standTurn: 823,
+    turnLeft: 15119,
+    turnRight: 15119,
+    turn180: 15119,
+    standTurn: 15119,
     shuffle: -1,
     attackStyle1: -1,
     attackStyle2: -1,
