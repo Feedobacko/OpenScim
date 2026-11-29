@@ -1204,4 +1204,24 @@ export const scenarios = [
       if (tick === 60) api.act({ type: "castVengeance" });
     },
   },
+  {
+    // Vengeance and the ring of recoil on a monster immune to recoil (WIKI: Category:Monsters immune to recoil,
+    // Vorkath): cast on tick 1, the player never attacking; her hits land and nothing goes back, and Vengeance stays
+    // up for the next hit.
+    name: "engine/vengeance-immune",
+    kind: "vorkath",
+    seed: 68,
+    ticks: 60,
+    mechanics: { infiniteHealth: true },
+    stats: {
+      attack: { current: 99, max: 99 }, strength: { current: 99, max: 99 }, defence: { current: 1, max: 1 }, ranged: { current: 99, max: 99 },
+      magic: { current: 94, max: 94 }, prayer: { current: 70, max: 70 }, hitpoints: { current: 99, max: 99 }, agility: { current: 99, max: 99 },
+    },
+    equipment: { ...meleeGear.equipment, ring: 2550 /* Ring of recoil */ },
+    inventory: [9075 /* Astral rune */, rune.earth, rune.death, 22209 /* Extended super antifire(4) */],
+    supplies: { spellbook: "lunar" },
+    script(tick, api) {
+      if (tick === 1) api.act({ type: "castVengeance" });
+    },
+  },
 ];

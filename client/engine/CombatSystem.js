@@ -27,6 +27,12 @@ import {
 import { getWeaponCategoryDefinition } from "../data/weaponCategories.js";
 import { mitigateRondacheHit } from "./rondache.js";
 import { vengeanceRebound, vengeanceOverhead, vengeanceOverheadTicks } from "./vengeance.js";
+import { monsterByNpcTypeId } from "../data/monsters.js";
+
+// WIKI (Category:Monsters immune to recoil): a monster the ring of recoil's and Vengeance's rebounds do not hurt, by
+// its entry in the monster table (`immunities.recoil`). inferred: Vengeance stays up for the next hit, and nothing
+// is said, as nothing was rebounded.
+const isImmuneToRecoil = (npc) => monsterByNpcTypeId.get(npc.npcTypeId)?.immunities.recoil === true;
 // The attack animation and graphic of a player's attack that has its own: the attack's (the Ascension crossbows'
 // left and right shots, launch.js), else its weapon style's (the Obligator's Thrust and Smash, weaponCategories.js).
 // None for a special attack, whose animation is the special's, nor for a spell, whose animation and graphics are
@@ -869,6 +875,7 @@ var CombatSystem = class {
       this.isNpc(attacker) &&
       this.isPlayer(target) &&
       attacker.alive &&
+      !isImmuneToRecoil(attacker) &&
       target.equipment?.ring !== undefined &&
       RECOIL_RING_ITEM_IDS.has(target.equipment.ring)
     ) {
@@ -897,6 +904,7 @@ var CombatSystem = class {
       this.isNpc(attacker) &&
       this.isPlayer(target) &&
       attacker.alive &&
+      !isImmuneToRecoil(attacker) &&
       target.combatTimers?.vengeanceActive === true
     ) {
       target.combatTimers = { ...target.combatTimers, vengeanceActive: false };

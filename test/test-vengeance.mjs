@@ -26,6 +26,7 @@ async function ticksOf(change = {}) {
       const timers = engine.player().combatTimers;
       ticks[tick] = {
         cast: events.some((event) => event.type === "vengeance_cast"),
+        xp: events.filter((event) => event.type === "xp_drop").flatMap((event) => event.skills),
         selfCast: events.filter((event) => event.type === "spell_self_cast").map(({ animationId, spotAnimId, soundId }) => ({ animationId, spotAnimId, soundId })),
         active: timers.vengeanceActive,
         cooldown: timers.vengeanceCooldownTicks,
@@ -46,6 +47,9 @@ async function ticksOf(change = {}) {
   // Its animation, graphic and sound (CACHE, WIKI), as the other self casts play them; none for the refused cast.
   assert.deepEqual(ticks[1].selfCast, [{ animationId: 8316, spotAnimId: 725, soundId: 2907 }]);
   assert.deepEqual(ticks[2].selfCast, []);
+  // Its 112 Magic experience (WIKI), as a drop; none for the refused cast.
+  assert.deepEqual(ticks[1].xp, [{ skill: "magic", amount: 112 }]);
+  assert.deepEqual(ticks[2].xp, []);
   // The first hit of Yama's that deals damage uses it up: 75% of it back, beside the ring of recoil's 10% + 1.
   const first = ticks.findIndex((tick) => tick?.damage.some((hit) => hit.targetId === "player" && hit.effectiveDamage > 0));
   const taken = ticks[first].damage.find((hit) => hit.targetId === "player").effectiveDamage;
@@ -77,4 +81,35 @@ async function ticksOf(change = {}) {
   assert.equal(await casts({ inventory: [557, 560] }), 0, "no astral rune");
   const scenario = scenarios.find((each) => each.name === "engine/vengeance");
   assert.equal(await casts({ stats: { ...scenario.stats, magic: { current: 93, max: 93 } } }), 0);
+}
+
+{
+  // Vorkath is immune to recoil (WIKI: Category:Monsters immune to recoil): her hits land, neither the ring of recoil
+  // nor Vengeance sends anything back, and Vengeance stays up. Without her mark in the monster table, both do.
+  const { monsterByNpcTypeId } = await import("../client/data/monsters.js");
+  const scenario = scenarios.find((each) => each.name === "engine/vengeance-immune");
+  const run = async () => {
+    let last;
+    const overheads = [];
+    await runScenario(scenario, {
+      onTick(tick, engine) {
+        last = engine;
+        for (const event of engine.getLastTickEvents()) if (event.type === "overhead_text" && event.anchor.actorId === "player") overheads.push(event.overheadText);
+      },
+    });
+    return { taken: last.damageHistory.filter((hit) => hit.targetId === "player" && hit.effectiveDamage > 0).length, back: last.damageHistory.filter((hit) => hit.targetId === "vorkath").length, active: last.player().combatTimers.vengeanceActive, overheads };
+  };
+  const immune = await run();
+  assert.ok(immune.taken > 0, "her hits land");
+  assert.equal(immune.back, 0, "nothing goes back to her");
+  assert.equal(immune.active, true, "Vengeance waits on");
+  assert.deepEqual(immune.overheads, []);
+  const vorkath = [...monsterByNpcTypeId.values()].filter((monster) => monster.name === "Vorkath");
+  assert.ok(vorkath.length > 0 && vorkath.every((monster) => monster.immunities.recoil === true));
+  for (const monster of vorkath) monster.immunities.recoil = false;
+  const unmarked = await run();
+  for (const monster of vorkath) monster.immunities.recoil = true;
+  assert.ok(unmarked.back > 1, "the ring's and Vengeance's rebounds without the mark");
+  assert.equal(unmarked.active, false);
+  assert.deepEqual(unmarked.overheads, ["Taste vengeance!"]);
 }

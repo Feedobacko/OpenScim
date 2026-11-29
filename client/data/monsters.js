@@ -88917,6 +88917,7 @@ var monsters = [
     },
     attackSpeed: 5,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: true, // WIKI: Vorkath, immunecannon Yes (the table had false)
       thrall: true, // WIKI: Vorkath, immunethrall Yes (the table had false)
@@ -88964,6 +88965,7 @@ var monsters = [
     },
     attackSpeed: 5,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: true, // WIKI: Vorkath, immunecannon Yes (the table had false)
       thrall: true, // WIKI: Vorkath, immunethrall Yes (the table had false)
@@ -96425,6 +96427,7 @@ var monsters = [
     attributes: [],
     attackSpeed: 6,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: false,
       thrall: false,
@@ -96944,6 +96947,7 @@ var monsters = [
     },
     attackSpeed: 4,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: false,
       thrall: false,
@@ -96991,6 +96995,7 @@ var monsters = [
     },
     attackSpeed: 4,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: false,
       thrall: false,
@@ -97034,6 +97039,7 @@ var monsters = [
     attributes: [],
     attackSpeed: 4,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: false,
       thrall: false,
@@ -97077,6 +97083,7 @@ var monsters = [
     attributes: [],
     attackSpeed: 4,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: false,
       thrall: false,
@@ -97162,6 +97169,7 @@ var monsters = [
     attributes: [],
     attackSpeed: 4,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: false,
       thrall: false,
@@ -97205,6 +97213,7 @@ var monsters = [
     attributes: [],
     attackSpeed: 4,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: false,
       thrall: false,
@@ -97252,6 +97261,7 @@ var monsters = [
     },
     attackSpeed: 4,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: false,
       thrall: false,
@@ -97299,6 +97309,7 @@ var monsters = [
     },
     attackSpeed: 4,
     immunities: {
+      recoil: true, // WIKI: Category:Monsters immune to recoil
       burn: null,
       cannon: false,
       thrall: false,

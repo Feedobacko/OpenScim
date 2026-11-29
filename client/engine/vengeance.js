@@ -7,8 +7,10 @@
 //   on its own (a wave, a fireball) has no attacker to rebound to, and does not use it up.
 // - The cast: the player's animation, a graphic on the player and a sound, as the other self casts (Mark of
 //   Darkness) are played: a `spell_self_cast` event.
-// - Not here yet: the monsters immune to it (WIKI: "Category:Monsters immune to recoil"), as there is no immunity to
-//   recoil here either; its 112 experience.
+// - Not on the monsters immune to it (WIKI: "some monsters are immune to it; for a list of monsters known to be immune
+//   to recoil effects, see Category:Monsters immune to recoil"), marked in the monster table, as for the ring of
+//   recoil (CombatSystem.js, isImmuneToRecoil).
+// - The cast gives 112 Magic experience (WIKI), shown as an experience drop.
 const cooldownTicks = 50; // WIKI: "cooldown = 50 ticks", "once every 30 seconds"
 const reboundShare = 0.75; // WIKI: "rebounds 75% of the damage taken in the next hit"
 export const vengeanceOverhead = "Taste vengeance!"; // WIKI: the player says it as the rebound is activated
@@ -19,6 +21,7 @@ export const vengeanceOverheadTicks = 5; // inferred: as long as Minimus's lines
 // the STALLING one, 8317); the graphic QUEST_LUNAR_SPELLBOOK_VENGEANCE_SPOT_ANIM (726, Vengeance Other's, has the
 // same model and animation). WIKI: the sound, lunar_vengence, 2907.
 export const vengeanceCast = { animationId: 8316, spotAnimId: 725, soundId: 2907 };
+export const vengeanceExperience = 112; // WIKI: Vengeance, "exp = 112"
 
 /** The timers with Vengeance cast, or null while it is on cooldown. */
 export function activateVengeance(combatTimers) {
