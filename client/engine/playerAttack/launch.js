@@ -31,6 +31,8 @@ import { ZORYAS_FLOW_ATTACK_SPEED, isZoryasTome, getZoryasFlowAttacks, getZoryas
 import { isConflictionGauntletsAttack, isSameConflictionAttack } from "./projection.js";
 import { getChinchompaAreaConfig } from "./formula.js";
 import { planPlayerAttack, summarizePrimaryHitAccuracy, rollAttackPlanOutcome } from "./planPlayerAttack.js";
+// WIKI (Crumble Undead), its chatbox line on a target that is not undead.
+const CRUMBLE_UNDEAD_REFUSAL = "This spell only affects skeletons, zombies, ghosts and shades.";
 function resolveValueOrCallback(valueOrCallback, encounterContext) {
   if (typeof valueOrCallback == "function") {
     return valueOrCallback(encounterContext);
@@ -996,6 +998,12 @@ function performPlayerAutoAttack(player, deps) {
   const baseStyle = formulaStyleToAttackStyle(formulaStyle);
   const baseAttackKind = formulaStyleToAttackKind(formulaStyle);
   const spellId = resources.kind === "spell" ? resources.spellId : activeSpell?.name;
+  // WIKI (Crumble Undead): it "can only be cast on" the undead; on another target the game says so and nothing is cast.
+  if (spellId === "Crumble Undead" && !target.formulaStats?.attributes?.includes("undead")) {
+    deps.tickEvents.emit({ type: "game_message", kind: "game", segments: [{ text: CRUMBLE_UNDEAD_REFUSAL }] });
+    clearPlayerAttackTarget(player);
+    return;
+  }
   const conflictionAttack = getConflictionAttack({
     equipment: player.equipment,
     formulaStyle: formulaStyle,
