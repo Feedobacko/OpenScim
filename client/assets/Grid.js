@@ -30642,9 +30642,25 @@ function nLe(ez, eA, eB, eC, eD, eE, eG) {
   }
   return eN >= Math.max(eM, 0);
 }
+// An encounter's own scene objects that it gives a menu (rendering.js, SceneObjectRenderer.menuObjects), in the
+// shape of a map object of `locs`: picked before the map's, on any level, in a box over the ground under them
+// (`baseZ`). A map object stays one of level 0, picked over height 0.
+function sceneObjectLocs(scene) {
+  return (scene.getSceneObjectMenus?.() ?? []).map((object) => ({
+    location: { id: object.id, localX: object.x, localY: object.y, rotation: 0, level: object.level },
+    locType: { id: object.locId, name: object.name, actions: object.actions, sizeX: object.sizeX, sizeY: object.sizeY, isInteractive: true },
+    baseZ: object.baseZ,
+    sceneObject: true,
+  }));
+}
+function pickableLocs(entityContext) {
+  const own = entityContext.sceneObjectLocs?.() ?? [];
+  const locs = entityContext.locs ?? [];
+  return own.length === 0 ? locs : [...own, ...locs];
+}
 function oLe(ez, eA, playerPosition) {
-  for (const { location: location, locType: locType } of eA) {
-    if (0 !== location.level) {
+  for (const { location: location, locType: locType, baseZ: baseZ = 0, sceneObject: sceneObject } of eA) {
+    if (0 !== location.level && !sceneObject) {
       continue;
     }
     if (!locType.isInteractive) {
@@ -30663,7 +30679,7 @@ function oLe(ez, eA, playerPosition) {
       rotation2 === 1 || rotation2 === 3 ? locType.sizeY : locType.sizeX;
     const eK =
       1 === rotation2 || 3 === rotation2 ? locType.sizeX : locType.sizeY;
-    if (nLe(ez, localX2, localY2, tLe, localX2 + eI, localY2 + eK, 2)) {
+    if (nLe(ez, localX2, localY2, baseZ + tLe, localX2 + eI, localY2 + eK, baseZ + 2)) {
       let coord = [localX2, localY2];
       if (eI > 1 || eK > 1) {
         if (Array.isArray(playerPosition) && playerPosition.length >= 2) {
@@ -30854,13 +30870,14 @@ function rLe(ez) {
     }
     sLe(
       (function (eS, eT, eU, eV) {
-        if (!eU.locs || 0 === eU.locs.length) {
+        const locs = pickableLocs(eU);
+        if (0 === locs.length) {
           return [];
         }
         const eW = [];
-        for (const eX of eU.locs) {
-          const { location: location, locType: locType } = eX;
-          if (location.level !== 0) {
+        for (const eX of locs) {
+          const { location: location, locType: locType, baseZ: baseZ = 0, sceneObject: sceneObject } = eX;
+          if (location.level !== 0 && !sceneObject) {
             continue;
           }
           if (!locType.isInteractive) {
@@ -30875,7 +30892,7 @@ function rLe(ez) {
             1 === rotation3 || rotation3 === 3 ? locType.sizeX : locType.sizeY;
           let f6;
           if (eS) {
-            f6 = nLe(eS, localX3, localY3, tLe, localX3 + f4, localY3 + f5, 2);
+            f6 = nLe(eS, localX3, localY3, baseZ + tLe, localX3 + f4, localY3 + f5, baseZ + 2);
           } else if (eT) {
             const [f7, f8] = eT;
             f6 =
@@ -54197,8 +54214,8 @@ var ViewportEntityBridge = ({
           return;
         }
         if (!isLobby) {
-          const { locs: locs } = entityContext;
-          if (locs && locs.length > 0) {
+          const locs = pickableLocs(entityContext);
+          if (locs.length > 0) {
             const fc = (function (fd, fe) {
               const ff = oLe(fd, fe);
               if (ff) {
@@ -55863,6 +55880,7 @@ var Grid = (ez) => {
       npcId: lR,
       npcActorId: lQ,
       locs: m4,
+      sceneObjectLocs: () => sceneObjectLocs(lm),
       pickNpcs: lV,
       pickRemotePlayers: pickRemotePlayers,
       onFollowRemotePlayer: followRemotePlayer,
@@ -55882,6 +55900,7 @@ var Grid = (ez) => {
       lR,
       lQ,
       m4,
+      lm,
       lV,
       pickRemotePlayers,
       simulationState.attackTarget,
@@ -56006,8 +56025,9 @@ var Grid = (ez) => {
           return true;
         }
       }
-      if (m5.locs && m5.locs.length > 0) {
-        const nb = oLe(n4, m5.locs, simulationState.playerPosition);
+      const pickable = pickableLocs(m5);
+      if (pickable.length > 0) {
+        const nb = oLe(n4, pickable, simulationState.playerPosition);
         if (nb) {
           m8(nb.coord, n3, null);
           return true;

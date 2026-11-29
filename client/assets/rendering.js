@@ -40541,6 +40541,47 @@ var SceneObjectRenderer = class {
       }
     });
   }
+  // The objects drawn now whose encounter gives them a menu: `data.menu` of a scene object spec, true for the
+  // name and options of the object in the cache, or { name?, actions? } of the encounter's own (either falling back
+  // to the cache's). Each with its footprint, as it is turned, and the height of the ground under it, so that the
+  // menus of Grid.js pick it as they pick a map object, on whatever level it is drawn. Opt-in: a spec without
+  // `menu` is not picked, as before.
+  menuObjects() {
+    const a = [];
+    this.objects.forEach(({ spec: spec }) => {
+      const data = spec.data;
+      if (!data?.menu) {
+        return;
+      }
+      const locType = this.locModelLoader.loadLocType?.(data.locId);
+      const own = data.menu === true ? {} : data.menu;
+      const name = own.name ?? locType?.name;
+      if (!name || name === "null") {
+        return;
+      }
+      const { sizeX: sizeX, sizeY: sizeY } = this.resolveLoc(data);
+      const { sceneFootprint: sceneFootprint } = MP({
+        type: data.modelType,
+        rotation: uP(data.rotation),
+        sizeX: sizeX,
+        sizeY: sizeY,
+        boundaryDisplacement: mP,
+      });
+      a.push({
+        id: spec.id,
+        locId: data.locId,
+        name: name,
+        actions: [...(own.actions ?? locType?.actions ?? [])],
+        level: data.level ?? 0,
+        x: data.localX,
+        y: data.localY,
+        sizeX: sceneFootprint.sizeX,
+        sizeY: sceneFootprint.sizeY,
+        baseZ: Gb(this.terrainHeights, data.localX, data.localY, sceneFootprint.sizeX, sceneFootprint.sizeY),
+      });
+    });
+    return a;
+  }
   rw(e) {
     const a = [];
     this.objects.forEach(({ spec: spec }) => {
@@ -46538,6 +46579,10 @@ var SceneCompositor = class e {
   }
   getAllGroundItemHitTestData() {
     return this.groundItemRenderer.getAllHitTestData();
+  }
+  // The encounter's own scene objects drawn now that have a menu (SceneObjectRenderer.menuObjects), for Grid.js.
+  getSceneObjectMenus() {
+    return this.sceneObjectRenderer?.menuObjects() ?? [];
   }
   setGroundItemLoaderSource(e) {
     this.groundItemLoaderSource = e;
@@ -57343,6 +57388,9 @@ var YamaSceneBuilder = class {
   }
   getAllGroundItemHitTestData() {
     return this.compositor.getAllGroundItemHitTestData();
+  }
+  getSceneObjectMenus() {
+    return this.compositor.getSceneObjectMenus();
   }
   async loadNpcType(e, a, t, n) {
     await this.compositor.loadNpcType(e, a, t, n);
