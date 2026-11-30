@@ -53,11 +53,11 @@ for (const { baseId: baseId, variantIds: variantIds } of [
   },
   {
     baseId: 4587,
-    variantIds: [20000, 28031],
+    variantIds: [20000, 28031, 20406],
   },
   {
     baseId: 11802,
-    variantIds: [20368, 29605],
+    variantIds: [20368, 29605, 20593],
   },
   {
     baseId: 11804,
@@ -145,7 +145,7 @@ for (const { baseId: baseId, variantIds: variantIds } of [
   },
   {
     baseId: 26219,
-    variantIds: [27246],
+    variantIds: [27246, 33174],
   },
   {
     baseId: 27251,
@@ -271,11 +271,11 @@ for (const { baseId: baseId, variantIds: variantIds } of [
   },
   {
     baseId: 11235,
-    variantIds: [12765, 12766, 12767, 12768, 29611],
+    variantIds: [12765, 12766, 12767, 12768, 29611, 20408],
   },
   {
     baseId: 4151,
-    variantIds: [12773, 12774, 26482],
+    variantIds: [12773, 12774, 26482, 20405],
   },
   {
     baseId: 4153,
@@ -635,7 +635,7 @@ for (const { baseId: baseId, variantIds: variantIds } of [
   },
   {
     baseId: 19481,
-    variantIds: [26712],
+    variantIds: [26712, 23630],
   },
   {
     baseId: 1149,
@@ -836,6 +836,92 @@ for (const { baseId: baseId, variantIds: variantIds } of [
       13590, 13602, 13614, 13626, 13638, 13678, 21078, 24760, 25086, 27461,
       30062,
     ],
+  },
+  // The (cr) weapons, a cosmetic look (WIKI: Dragon dagger (cr) and the rest), and Last Man Standing copies whose
+  // special the wiki gives as the normal weapon's (WIKI: Special:Lookup of each id): the same weapon to the rules.
+  {
+    baseId: 1215, // Dragon dagger
+    variantIds: [28019, 20407],
+  },
+  {
+    baseId: 1231, // Dragon dagger(p)
+    variantIds: [28021],
+  },
+  {
+    baseId: 5680, // Dragon dagger(p+)
+    variantIds: [28023],
+  },
+  {
+    baseId: 5698, // Dragon dagger(p++)
+    variantIds: [28025],
+  },
+  {
+    baseId: 1434, // Dragon mace
+    variantIds: [28027],
+  },
+  {
+    baseId: 21009, // Dragon sword
+    variantIds: [28029],
+  },
+  {
+    baseId: 1305, // Dragon longsword
+    variantIds: [28033],
+  },
+  {
+    baseId: 1377, // Dragon battleaxe
+    variantIds: [28037],
+  },
+  {
+    baseId: 1249, // Dragon spear
+    variantIds: [28041],
+  },
+  {
+    baseId: 1263, // Dragon spear(p)
+    variantIds: [28043],
+  },
+  {
+    baseId: 5716, // Dragon spear(p+)
+    variantIds: [28045],
+  },
+  {
+    baseId: 5730, // Dragon spear(p++)
+    variantIds: [28047],
+  },
+  {
+    baseId: 3204, // Dragon halberd
+    variantIds: [28049],
+  },
+  {
+    baseId: 21902, // Dragon crossbow
+    variantIds: [28053],
+  },
+  {
+    baseId: 11785, // Armadyl crossbow
+    variantIds: [23611],
+  },
+  {
+    baseId: 11791, // Staff of the Dead
+    variantIds: [23613],
+  },
+  {
+    baseId: 22613, // Vesta's longsword
+    variantIds: [23615],
+  },
+  {
+    baseId: 22636, // Morrigan's javelin
+    variantIds: [23619],
+  },
+  {
+    baseId: 22622, // Statius's warhammer
+    variantIds: [23620],
+  },
+  {
+    baseId: 19478, // Light ballista
+    variantIds: [27188],
+  },
+  {
+    baseId: 29594, // Purging staff
+    variantIds: [33184],
   },
 ]) {
   variantIdsByBaseItemId.set(baseId, variantIds);

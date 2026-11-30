@@ -319,35 +319,45 @@ var specialAttackDefinitionByWeaponId = {
       minimumHeal: 0,
     },
   },
+  // Dragon dagger, Puncture: 25% (WIKI: Special attacks). Abyssal dagger, Abyssal Puncture: 25% (WIKI: Abyssal
+  // dagger). An entry without energyCost costs 50 (launch.js).
   1215: {
+    energyCost: 25,
     defenceStyle: "melee_slash",
     animationId: 1062,
   },
   1231: {
+    energyCost: 25,
     defenceStyle: "melee_slash",
     animationId: 1062,
   },
   5680: {
+    energyCost: 25,
     defenceStyle: "melee_slash",
     animationId: 1062,
   },
   5698: {
+    energyCost: 25,
     defenceStyle: "melee_slash",
     animationId: 1062,
   },
   13265: {
+    energyCost: 25,
     defenceStyle: "melee_slash",
     animationId: 3300,
   },
   13267: {
+    energyCost: 25,
     defenceStyle: "melee_slash",
     animationId: 3300,
   },
   13269: {
+    energyCost: 25,
     defenceStyle: "melee_slash",
     animationId: 3300,
   },
   13271: {
+    energyCost: 25,
     defenceStyle: "melee_slash",
     animationId: 3300,
   },
@@ -427,16 +437,22 @@ var specialAttackDefinitionByWeaponId = {
     animationId: 1060,
   },
   11061: {
+    energyCost: 100,
     defenceStyle: "melee_crush",
     animationId: 6147,
   },
+  // Granite maul, Quick Smash: 60% (WIKI: Granite maul; 50% with the ornate handle). Dragon battleaxe, Rampage, and
+  // Ancient mace, Favour of the War God: 100% (WIKI: Special attacks).
   4153: {
+    energyCost: 60,
     animationId: 1667,
   },
   12848: {
+    energyCost: 60,
     animationId: 1667,
   },
   1377: {
+    energyCost: 100,
     animationId: 1056,
   },
   // Dragon and crystal halberd, Sweep: 30% (WIKI: Special attacks)
@@ -524,7 +540,9 @@ var specialAttackDefinitionByWeaponId = {
     energyCost: 100,
     animationId: 1132,
   },
+  // Saradomin's blessed sword, Saradomin's Lightning: 65% (WIKI: Saradomin's blessed sword).
   12809: {
+    energyCost: 65,
     animationId: 1132,
   },
   13263: {
@@ -622,38 +640,26 @@ var specialAttackDefinitionByWeaponId = {
   },
   // No entry for the Blade of Saeldor (23995) or its (c) versions: it has no special attack (WIKI: Blade of
   // Saeldor; one was polled and did not pass). An entry gave it a special button that did nothing.
+  // Vesta's longsword, Feint: 25% (WIKI: Special attacks).
   22613: {
+    energyCost: 25,
     defenceStyle: "melee_stab",
     animationId: 7515,
   },
+  // Statius's warhammer, Smash: 35%, crush (WIKI: Special attacks). The crush entry with animation 1378 was keyed
+  // to 22616, Vesta's chainbody, and this one had the longsword's stab (inferred: the two were swapped).
   22622: {
-    defenceStyle: "melee_stab",
-    animationId: 7515,
-  },
-  22616: {
     defenceStyle: "melee_crush",
-    animationId: 1378,
-  },
-  22625: {
-    defenceStyle: "melee_crush",
+    energyCost: 35,
     animationId: 1378,
   },
   22610: {
-    animationId: 8184,
-  },
-  22619: {
     animationId: 8184,
   },
   22634: {
     animationId: 929,
   },
   22636: {
-    animationId: 929,
-  },
-  22631: {
-    animationId: 929,
-  },
-  22633: {
     animationId: 929,
   },
   11920: {
@@ -667,12 +673,6 @@ var specialAttackDefinitionByWeaponId = {
   },
   25376: {
     animationId: 400,
-  },
-  4755: {
-    animationId: 2062,
-  },
-  4982: {
-    animationId: 2062,
   },
 };
 function getSpecialAttackDefinition(weaponId) {
