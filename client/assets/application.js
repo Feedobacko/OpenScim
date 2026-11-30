@@ -37818,6 +37818,11 @@ function vwe(h2) {
     if (h6 === 29000) {
       return 2699;
     }
+    // OBS, sendtherapy's three Fractured Archive raids on outside.wiki: each shot of the Ascension crossbows, from
+    // either hand, with 12648 on its tick (831 of 831), not the ordinary crossbow's 2695.
+    if (h6 === 34681 && !h7) {
+      return 12648;
+    }
     if (Ove.has(h6)) {
       return bwe(6410, 1460, h2.spellCast, projectileTimings.tumekens_shadow);
     }
@@ -37989,6 +37994,7 @@ var coreAudioRules = {
       ...Object.values(ATTACK_KIND_SOUNDS),
       2695,
       2699,
+      12648,
       uve,
       800,
       1352,

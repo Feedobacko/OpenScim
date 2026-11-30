@@ -34,6 +34,12 @@ import { getChinchompaAreaConfig } from "./formula.js";
 import { planPlayerAttack, summarizePrimaryHitAccuracy, rollAttackPlanOutcome } from "./planPlayerAttack.js";
 // WIKI (Crumble Undead), its chatbox line on a target that is not undead.
 const CRUMBLE_UNDEAD_REFUSAL = "This spell only affects skeletons, zombies, ghosts and shades.";
+// The hand an Ascension crossbows shot takes on `tick` (OBS: see performPlayerAutoAttack's use).
+const ASCENSION_CROSSBOWS_RESET_TICKS = 9;
+function getAscensionCrossbowsHand(lastShot, tick) {
+  if (lastShot === undefined || tick - lastShot.tick >= ASCENSION_CROSSBOWS_RESET_TICKS) return "right";
+  return lastShot.hand === "right" ? "left" : "right";
+}
 function resolveValueOrCallback(valueOrCallback, encounterContext) {
   if (typeof valueOrCallback == "function") {
     return valueOrCallback(encounterContext);
@@ -1234,13 +1240,17 @@ function performPlayerAutoAttack(player, deps) {
     player.soulreaper = getSoulreaperAfterAttack(player.soulreaper, deps.world.tick, isSpecialAttack);
   }
   // The Ascension crossbows fire from the left and the right in turn (CACHE: sequences
-  // TFA_HUMAN_ASCENSION_CROSSBOW_FIRE_LEFT_PVN, 15114, and _RIGHT_PVN, 15116); left first (inferred).
+  // TFA_HUMAN_ASCENSION_CROSSBOW_FIRE_LEFT_PVN, 15114, and _RIGHT_PVN, 15116). OBS, sendtherapy's three Fractured
+  // Archive raids on outside.wiki: 771 of 771 shots 5 ticks or less after the last took the other hand; the first
+  // shot, and every shot 9 or more ticks after the last, took the right (42 of 42). After 6 to 8 ticks it was
+  // mixed (9 of 11 took the other hand); here they take it too. The last shot is kept on the player while it can
+  // still be followed (`ascensionCrossbowsLastShot`).
   const ascensionShotAnimationId =
     !manualCastSpell && getBaseItemId(player.equipment.weapon ?? -1) === ASCENSION_CROSSBOWS_ID
-      ? (player.ascensionCrossbowsRightNext ? 15116 : 15114)
+      ? (getAscensionCrossbowsHand(player.ascensionCrossbowsLastShot, deps.world.tick) === "right" ? 15116 : 15114)
       : undefined;
   if (ascensionShotAnimationId !== undefined) {
-    player.ascensionCrossbowsRightNext = !player.ascensionCrossbowsRightNext;
+    player.ascensionCrossbowsLastShot = { tick: deps.world.tick, hand: ascensionShotAnimationId === 15116 ? "right" : "left" };
   }
   // A tome attack that Zorya's flow buffed lands with VFX_ZORYA_TOME_SPECIAL_FOLLOW_UP_IMPACT (CACHE: spot animation
   // 4431; that it is these attacks' is inferred from its name).
