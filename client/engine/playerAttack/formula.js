@@ -106,6 +106,25 @@ var golembanePercentByWeaponId = new Map([
   [25641, 15], // Barronite mace
   [25643, 15], // Barronite mace (l): inferred, the same mace
 ]);
+// Blisterwood stakes against a vampyre of any tier (the monster table's "vampyre1" to "vampyre3"): "an accuracy and
+// damage bonus of 25% against them" (WIKI: Blisterwood stake). The tiers' immunities are not modelled.
+var BLISTERWOOD_STAKE_ID = 33716;
+var BLISTERWOOD_STAKE_PERCENT = 25;
+var vampyreAttributeSet = new Set(["vampyre1", "vampyre2", "vampyre3"]);
+function getVampyrebaneStages(formulaStageInput) {
+  const weaponId = formulaStageInput.weaponId;
+  if (
+    weaponId === undefined ||
+    getBaseItemId(weaponId) !== BLISTERWOOD_STAKE_ID ||
+    !formulaStageInput.targetAttributes.some((attribute) => vampyreAttributeSet.has(attribute))
+  ) {
+    return null;
+  }
+  return {
+    attackRollStages: [percentToRatio(100 + BLISTERWOOD_STAKE_PERCENT)],
+    maxHitStages: [percentToRatio(100 + BLISTERWOOD_STAKE_PERCENT)],
+  };
+}
 function percentToRatio(percent) {
   return {
     numerator: percent,
@@ -236,6 +255,10 @@ function computeFormulaStages(formulaStageInput) {
   const dragonHunterStages = getDragonHunterStages(formulaStageInput);
   if (dragonHunterStages !== null) {
     return dragonHunterStages;
+  }
+  const vampyrebaneStages = getVampyrebaneStages(formulaStageInput);
+  if (vampyrebaneStages !== null) {
+    return vampyrebaneStages;
   } else if (formulaStageInput.targetAttributes.includes(DEMON_ATTRIBUTE)) {
     return getDemonbaneWeaponStages(formulaStageInput);
   } else if (formulaStageInput.targetAttributes.includes(GOLEM_ATTRIBUTE)) {

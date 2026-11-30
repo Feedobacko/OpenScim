@@ -752,6 +752,58 @@ function collectAreaTargetsAround(target, candidates, areaConfig, canTarget) {
   }
   return areaTargets;
 }
+// Hallowfell's passive (WIKI: Hallowfell): each attack also hits "up to two additional unique enemies" on five
+// tiles, "the three tiles in front of you" and "the two tiles adjacent to you", for "up to 50% of the player's
+// maximum hit each, rounded down", each with its own accuracy roll. "In front" is the side the target is on; facing a
+// diagonal, the three in front are the two sides and the corner between them, and the two beside are the next
+// corners round (inferred). With more than two enemies there, those on the tiles in this order, then in the
+// world's order (inferred). It reaches over fences: no line of sight is asked.
+var HALLOWFELL_ID = 34027;
+var HALLOWFELL_CLEAVE_TARGETS = 2;
+var HALLOWFELL_CLEAVE_MAX_HIT_RATIO = { numerator: 1, denominator: 2 };
+function isHallowfell(weaponId) {
+  return weaponId !== undefined && getBaseItemId(weaponId) === HALLOWFELL_ID;
+}
+function getHallowfellCleaveTiles(player, target) {
+  const [playerX, playerY] = player.position;
+  const nearestX = Math.min(Math.max(playerX, target.position[0]), target.position[0] + target.size - 1);
+  const nearestY = Math.min(Math.max(playerY, target.position[1]), target.position[1] + target.size - 1);
+  const dx = Math.sign(nearestX - playerX);
+  const dy = Math.sign(nearestY - playerY);
+  const offsets =
+    dx === 0 || dy === 0
+      ? [
+          [dx - dy, dy + dx],
+          [dx, dy],
+          [dx + dy, dy - dx],
+          [-dy, dx],
+          [dy, -dx],
+        ]
+      : [
+          [dx, 0],
+          [dx, dy],
+          [0, dy],
+          [-dx, dy],
+          [dx, -dy],
+        ];
+  return offsets.map(([offsetX, offsetY]) => [playerX + offsetX, playerY + offsetY]);
+}
+function collectHallowfellCleaveTargets(player, target, candidates) {
+  const cleaveTargets = [];
+  for (const [tileX, tileY] of getHallowfellCleaveTiles(player, target)) {
+    for (const candidate of candidates) {
+      if (
+        cleaveTargets.length < HALLOWFELL_CLEAVE_TARGETS &&
+        candidate.id !== target.id &&
+        !cleaveTargets.includes(candidate) &&
+        isTileInsideFootprint([tileX, tileY], candidate.position, candidate.size)
+      ) {
+        cleaveTargets.push(candidate);
+      }
+    }
+  }
+  return cleaveTargets;
+}
 function resolvePlayerCombatParams(player, deps) {
   const combatParams = player.manualCastSpell
     ? {
@@ -1085,8 +1137,30 @@ function performPlayerAutoAttack(player, deps) {
       ? undefined
       : getChinchompaAreaConfig(player.equipment.weapon);
   const areaConfig = spellAreaConfig ?? chinchompaAreaConfig;
-  const attackTargets =
-    undefined === areaConfig
+  const hallowfellCleave =
+    !isSpecialAttack &&
+    !manualCastSpell &&
+    formulaStyle.startsWith("melee") &&
+    deps.encounterRules?.multiCombat !== false &&
+    isHallowfell(player.equipment.weapon);
+  const attackTargets = hallowfellCleave
+    ? [
+        target,
+        ...collectHallowfellCleaveTargets(
+          player,
+          target,
+          deps.world
+            .getNpcs()
+            .filter(
+              (npc) =>
+                npc.formulaStats !== undefined &&
+                isActorAlive(npc) &&
+                isNpcAttackableAtTick(npc, deps.world.tick) &&
+                deps.encounterRules?.validateAttack?.(attackKind, npc.id, encounterContext) !== false,
+            ),
+        ),
+      ]
+    : undefined === areaConfig
       ? [target]
       : [
           target,
@@ -1150,6 +1224,12 @@ function performPlayerAutoAttack(player, deps) {
             consumeGuaranteedMaximum: false,
             guaranteedMaximum: guaranteedMaximum,
           }
+        : hallowfellCleave && !isPrimaryTarget
+          ? {
+              consumeGuaranteedMaximum: false,
+              guaranteedMaximum: false,
+              maximumHitScale: HALLOWFELL_CLEAVE_MAX_HIT_RATIO,
+            }
         : undefined === chinchompaAreaConfig || isPrimaryTarget
           ? {}
           : {
@@ -1335,4 +1415,5 @@ export {
   clearInvalidPlayerAttackTarget,
   resolvePlayerCombatParams,
   performPlayerAutoAttack,
+  getHallowfellCleaveTiles,
 };

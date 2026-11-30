@@ -29862,6 +29862,8 @@ var KL = {
     defend: -1,
     mainAttack: 426,
   },
+  // Ham joint: its attack and block are the entry's own 401 and 403 (CACHE: HUMAN_BLUNT_POUND, HUMAN_BLUNT_BLOCK);
+  // without a mainAttack it punched.
   23360: {
     idle: 808,
     walk: 819,
@@ -29876,8 +29878,8 @@ var KL = {
     attackStyle2: 401,
     attackStyle3: 1060,
     attackStyle4: 403,
-    defend: -1,
-    mainAttack: -1,
+    defend: 403,
+    mainAttack: 401,
   },
   23363: {
     idle: 813,
@@ -30991,6 +30993,63 @@ var KL = {
     defend: 15141,
     mainAttack: 15139,
   },
+  // The Blood Moon Rises' and Wyrmscraig's weapons (CACHE: sequence names; the turns are the usual ones and walking
+  // back is the walk, inferred). The crimson kisten: HUMAN_WEAPONS_CRIMSON_KISTEN_READY01, _WALK_F, _RUN_F, _DEF; its
+  // attack is _ATTACK_ALT, the crush swing it got on 8 July 2026, and its first one, _ATTACK, stayed for its stab
+  // (WIKI: Crimson kisten); rD below.
+  33631: { // Crimson kisten
+    idle: 14251,
+    walk: 14252,
+    run: 14254,
+    walkBack: 14252,
+    turnLeft: 821,
+    turnRight: 822,
+    turn180: 823,
+    standTurn: 823,
+    shuffle: -1,
+    attackStyle1: -1,
+    attackStyle2: -1,
+    attackStyle3: -1,
+    attackStyle4: 14257,
+    defend: 14257,
+    mainAttack: 566,
+  },
+  // Hallowfell: HUMAN_HALLOWFELL_IDLE, _WALK, _RUN, _DEFEND, and _CHOP; rD below.
+  34027: { // Hallowfell
+    idle: 14465,
+    walk: 14466,
+    run: 14468,
+    walkBack: 14466,
+    turnLeft: 821,
+    turnRight: 822,
+    turn180: 823,
+    standTurn: 823,
+    shuffle: -1,
+    attackStyle1: -1,
+    attackStyle2: -1,
+    attackStyle3: -1,
+    attackStyle4: 14472,
+    defend: 14472,
+    mainAttack: 14467,
+  },
+  // Blisterwood stakes: stand and throw as the knives do (inferred; 7617 is the knives' throw).
+  33716: { // Blisterwood stake
+    idle: 808,
+    walk: 819,
+    run: 824,
+    walkBack: 820,
+    turnLeft: 821,
+    turnRight: 822,
+    turn180: 823,
+    standTurn: 823,
+    shuffle: -1,
+    attackStyle1: -1,
+    attackStyle2: -1,
+    attackStyle3: -1,
+    attackStyle4: 424,
+    defend: -1,
+    mainAttack: 7617,
+  },
 };
 var qL = {
   53: {
@@ -32079,6 +32138,20 @@ var qL = {
     hitSpotanim: 4429,
     hitSpotanimHeight: 124,
   },
+  // Blisterwood stakes: BLISTERWOOD_STAKE_LAUNCH and BLISTERWOOD_STAKE_TRAVEL (CACHE: spot animation names); the
+  // throw, heights and timing as the knives' (inferred).
+  33716: {
+    attackAnimation: 7617,
+    castSpotanim: 3989,
+    castSpotanimHeight: 96,
+    projectileId: 3987,
+    projectileStartHeight: 172,
+    projectileEndHeight: 144,
+    projectileSlope: 15,
+    projectileStartDelay: 32,
+    hitSpotanim: -1,
+    hitSpotanimHeight: 144,
+  },
 };
 var ZL = {
   idle: 808,
@@ -32321,6 +32394,18 @@ var rD = {
     melee_stab: 428,
     melee_slash: 440,
   },
+  // Crimson kisten: the crush swing of 8 July 2026 and the stab, its first attack (CACHE:
+  // HUMAN_WEAPONS_CRIMSON_KISTEN_ATTACK_ALT 566, _ATTACK 14253; WIKI: Crimson kisten).
+  33631: {
+    melee_crush: 566,
+    melee_stab: 14253,
+  },
+  // Hallowfell: HUMAN_HALLOWFELL_CHOP and _SMASH (CACHE). Its Slash style, slash too, shows the Chop: this table is by
+  // attack type; _SLASH (14470) is not drawn.
+  34027: {
+    melee_slash: 14467,
+    melee_crush: 14469,
+  },
 };
 function iD(e, a) {
   if (e !== undefined && a !== undefined) {
@@ -32482,7 +32567,7 @@ var DD = {
 for (const e of [
   732, 800, 801, 802, 803, 804, 805, 20849, 806, 807, 808, 809, 810, 811, 3093,
   11230, 25849, 825, 826, 827, 828, 829, 830, 19484, 21318, 863, 864, 865, 866,
-  867, 868, 869, 22804, 22808, 6522,
+  867, 868, 869, 22804, 22808, 6522, 33716,
 ]) {
   AD[e] = {
     ...DD,

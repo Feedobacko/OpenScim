@@ -976,6 +976,53 @@ export const scenarios = [
     },
   },
   {
+    // The crimson kisten (WIKI: Crimson kisten): Brutal Swing, four accuracy rolls in one hit, 70-110% of the max hit
+    // for one success and 20% more on both ends for each further one, against crush; then ordinary crush swings.
+    name: "engine/crimson-kisten",
+    kind: "yama_p3",
+    seed: 58,
+    ticks: 60,
+    mechanics: { ...dummy, infiniteSpecialAttack: true },
+    ...meleeGear,
+    equipment: { ...meleeGear.equipment, weapon: 33631 /* Crimson kisten */, shield: undefined },
+    script(tick, api) {
+      if (tick === 1) (offensive(api, "Piety"), attack(api, boss(api).id));
+      if (tick < 40 && !api.player().isSpecialAttackActive) special(api);
+    },
+  },
+  {
+    // Hallowfell (WIKI: Hallowfell): each swing also hits up to two other enemies on the three tiles in front and the
+    // two beside, for up to half the max hit each. The nibblers of Inferno wave 3 gather on one tile at a pillar.
+    name: "engine/hallowfell-cleave",
+    kind: "inferno",
+    seed: 34,
+    ticks: 70,
+    mechanics: { infiniteHealth: true, infernoStartWave: "3" },
+    ...meleeGear,
+    equipment: { ...meleeGear.equipment, weapon: 34027 /* Hallowfell */, shield: undefined },
+    script(tick, api) {
+      const nibblers = api.npcs().filter((npc) => npc.archetypeId === "inferno_nibbler" && npc.death === undefined);
+      if (tick > 30 && tick % 6 === 0 && nibblers.length > 0) attack(api, nibblers[0].id);
+    },
+  },
+  {
+    // Blisterwood stakes (WIKI: Blisterwood stake), thrown at Yama, no vampyre: knives' bonuses and range 6, every
+    // 2 ticks on Rapid; then the ham joint, a 3-tick crush weapon with no bonuses (WIKI: Ham joint).
+    name: "engine/blisterwood-stakes-and-ham-joint",
+    kind: "yama_p3",
+    seed: 59,
+    ticks: 50,
+    mechanics: dummy,
+    ...rangedGear,
+    equipment: { ...rangedGear.equipment, weapon: 33716 /* Blisterwood stake */ },
+    supplies: {},
+    inventory: [23360 /* Ham joint */],
+    script(tick, api) {
+      if (tick === 1) attack(api, boss(api).id);
+      if (tick === 25) (equip(api, 0, "weapon"), attack(api, boss(api).id));
+    },
+  },
+  {
     // An accurate hit that does no damage. In the Glyphic Attenuation contract damage is multiplied by 1 + 0.0155 per
     // point of prayer bonus; the Ruinous powers book has -1, and a hit of 1 (all a player of 1 Strength rolls, half
     // the time) is floored to 0. The warhammer's Defence drain needs damage, so the engine sorts the special's effects

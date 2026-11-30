@@ -49,6 +49,15 @@ var zaryteCrossbowSpecial = {
   animationId: 9168,
 };
 var specialAttackDefinitionByWeaponId = {
+  // Crimson kisten, Brutal Swing (WIKI: Crimson kisten): 50%, against crush since the 8 July 2026 update. CACHE:
+  // sequence 14255 HUMAN_WEAPONS_CRIMSON_KISTEN_SPECIAL, spot animation 3908 VFX_CRIMSON_KISTEN_SPECIAL (on the
+  // player: inferred). The damage is profiles.js crimsonKistenSpecialProfile.
+  33631: {
+    energyCost: 50,
+    defenceStyle: "melee_crush",
+    animationId: 14255,
+    graphicId: 3908,
+  },
   29589: {
     energyCost: 50,
     defenceStyle: "melee_stab",

@@ -4522,6 +4522,11 @@ var ITEM_WIELD_REQUIREMENTS = {
   34717: {attack: 85}, // Obligator (uncharged)
   34719: {defence: 80}, // Rondache
   34725: {magic: 85}, // Zorya's tome
+  // The Blood Moon Rises' and Wyrmscraig's weapons (WIKI: each item's page; CACHE: params 434 to 437, the skills and
+  // levels to wield; the stake's Ranged 50 is the cache's alone).
+  33631: {attack: 60, strength: 85}, // Crimson kisten
+  33716: {ranged: 50}, // Blisterwood stake
+  34027: {attack: 75}, // Hallowfell
 };
 function Mle(h2, h3) {
   const h5 = {};
@@ -7816,6 +7821,16 @@ var WEAPON_VERIFICATION_LIMITATIONS = {
   11959: [CHINCHOMPA_SOUNDS_UNMODELLED],
   10033: [CHINCHOMPA_GRAPHICS_UNVERIFIED, CHINCHOMPA_SOUNDS_UNMODELLED],
   10034: [CHINCHOMPA_GRAPHICS_UNVERIFIED, CHINCHOMPA_SOUNDS_UNMODELLED],
+  // The Blood Moon Rises' and Wyrmscraig's weapons and the ham joint: their rules from the wiki, their animations and
+  // graphics from the cache's names, checked in the simulator (2026-11-28); no recording was compared.
+  33631: ["Not compared with a recording.", "Brutal Swing's graphic is drawn on the player (inferred)."],
+  33716: ["Not compared with a recording; thrown as the knives are (inferred).", "Vampyre tiers' immunities not modeled."],
+  34027: [
+    "Not compared with a recording.",
+    "The Slash style shows the Chop animation.",
+    "Which enemies are cleaved when more than two stand there is inferred.",
+  ],
+  23360: ["Not compared with a recording."],
 };
 var SPECIAL_NOT_IMPLEMENTED = "Special attack not implemented.";
 var SPECIAL_GRAPHICS_MISSING = "Special attack graphics missing.";

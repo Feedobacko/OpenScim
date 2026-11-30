@@ -508,7 +508,24 @@ var saradominSwordSpecialProfile = {
   first: { accuracy: { kind: "standard" }, damage: { kind: "uniformToMaxHit" } },
   second: { accuracy: { kind: "guaranteed" }, damage: { kind: "uniform", minimumInclusive: 1, maximumInclusive: 16 } },
 };
+// Brutal Swing, the crimson kisten's special (WIKI: Crimson kisten): four accuracy rolls in one hit; with at least
+// one success it deals 70-110% of the max hit, and each further success raises both bounds by 20%: 90-130%,
+// 110-150%, 130-170%. Rounded down (inferred). Rolled against crush (specialAttackDefinitions.js) since the
+// 8 July 2026 update.
+var kistenBand = (minimumPercent) => ({
+  minimum: { ratio: { numerator: minimumPercent, denominator: 100 }, rounding: "floor" },
+  maximum: { ratio: { numerator: minimumPercent + 40, denominator: 100 }, rounding: "floor" },
+});
+var crimsonKistenSpecialProfile = {
+  kind: "singleHit",
+  maxHit: { kind: "base" },
+  hit: {
+    accuracy: { kind: "standard" },
+    damage: { kind: "bySuccessfulRolls", rolls: 4, bands: [kistenBand(70), kistenBand(90), kistenBand(110), kistenBand(130)] },
+  },
+};
 var specialAttackProfileByWeaponId = new Map([
+  [33631, crimsonKistenSpecialProfile], // Crimson kisten
   [1434, buildBoostedSingleHitProfile(RATIO_5_OVER_4, RATIO_3_OVER_2)], // Dragon mace, Shatter: +25% accuracy, +50% damage (WIKI)
   [1305, buildBoostedSingleHitProfile(RATIO_ONE, RATIO_5_OVER_4)], // Dragon longsword, Cleave: "raises the player's maximum hit by 25% for one hit" (WIKI)
   [21009, buildBoostedSingleHitProfile(RATIO_5_OVER_4, RATIO_5_OVER_4)], // Dragon sword (the wiki's Dragon shortsword), Wild Stab: +25%, +25% (WIKI)
