@@ -61,7 +61,7 @@ const firstTick = (log, test) => log.findIndex((entry) => entry && test(entry));
   assert.equal(firstHit - envenomed, 30);
 }
 {
-  // A player immune to poison (a sanfew's -20) is envenomed, and the first venom hit comes on the immunity's
+  // A player immune to poison (a sanfew's -12: 6 minutes, WIKI) is envenomed, and the first venom hit comes on the immunity's
   // beat (20 ticks later here), not 30 ticks after.
   const log = await run({
     ticks: 70, inventory: [potion.sanfew],
@@ -69,7 +69,7 @@ const firstTick = (log, test) => log.findIndex((entry) => entry && test(entry));
       if (tick === 10) engine.applyPoisonToPlayer(VENOM);
     },
   });
-  assert.equal(log[9].varp, -20, "the pre-pot's sanfew serum");
+  assert.equal(log[9].varp, -12, "the pre-pot's sanfew serum");
   assert.equal(log[10].varp, VENOM);
   assert.deepEqual(log.flatMap((entry, tick) => entry.hitsplats.map((hit) => [tick, ...hit])), [[30, 6, "venom"], [60, 8, "venom"]]);
 }
