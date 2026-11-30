@@ -142,9 +142,10 @@ const welcome = { ...welcomeFixture, limits: { ...welcomeFixture.limits, chat_in
 
   // --- 4. the Clan Chat tab: the members --------------------------------------------------------
   // The modern layout's bar (the default): each stone's button is as wide as the stone drawn for it, so the Clan
-  // Chat stone is not drawn over the Settings button (a bar sized for seven squeezed eight).
+  // Chat stone is not drawn over the Settings button (a bar sized for seven squeezed eight). Nine with the Combat
+  // Achievements stone (client/combatAchievements/panel.js).
   const stoneWidths = await page.evaluate(() => [...document.querySelectorAll("[data-tab]")].map((el) => Math.round(el.getBoundingClientRect().width)));
-  assert.equal(stoneWidths.length, 8, JSON.stringify(stoneWidths));
+  assert.equal(stoneWidths.length, 9, JSON.stringify(stoneWidths));
   assert.ok(stoneWidths.every((width) => width === stoneWidths[0] && width >= 33), "unsqueezed stones: " + JSON.stringify(stoneWidths));
   await page.locator('[data-tab="clanChat"]').first().click();
   const panel = page.getByTestId("clan-panel");
