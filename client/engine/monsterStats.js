@@ -33,6 +33,8 @@ function getMonsterFormulaStats(npcTypeId, version) {
         rangedStandard: monster.defensive.rangedStandard,
         rangedHeavy: monster.defensive.rangedHeavy,
         magic: monster.defensive.magic,
+        // TABLE: applied by damage.js applyFlatArmour; only where it is not 0, so that the stats of the rest stay as they were.
+        ...(monster.defensive.flatArmour ? { flatArmour: monster.defensive.flatArmour } : {}),
       },
     };
   }

@@ -50,4 +50,19 @@ function applyPrayerReduction(damage, attackType, activePrayer, prayerReduction)
       return 0;
   }
 }
-export { resolveRolledDamage, isCorrectProtectionPrayer, applyPrayerReduction };
+// A monster's flat armour (WIKI, /w/Flat_armour): taken off the final damage of
+// each of the player's successful melee and ranged hits on it, a hitsplat at a
+// time; a negative value adds to it. A miss stays 0. Magic is left alone (the
+// powered staves and the Voidwaker's special too: theirs is magic), and so are
+// thralls (`ignoresFlatArmour`, thralls.js), poison and burn. Recoil and
+// Vengeance are fixed damage and never come here (CombatSystem.applyHit's
+// damageMode). inferred: no hit goes below 0, as no source says it stops at 1.
+// The value is the NPC's: `formulaStats.defensive.flatArmour`, from the monster
+// table (monsterStats.js) or set by its encounter.
+function applyFlatArmour(damage, target, attack) {
+  const flatArmour = target.formulaStats?.defensive?.flatArmour ?? 0;
+  if (!flatArmour || !attack.accuracySucceeded || attack.style === "magic" || attack.ignoresFlatArmour) return damage;
+  if (attack.hitsplatType === "poison" || attack.hitsplatType === "burn") return damage;
+  return Math.max(0, damage - flatArmour);
+}
+export { resolveRolledDamage, isCorrectProtectionPrayer, applyPrayerReduction, applyFlatArmour };

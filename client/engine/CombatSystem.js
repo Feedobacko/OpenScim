@@ -1,5 +1,5 @@
 import { logger } from "../util/logger.js";
-import { resolveRolledDamage, applyPrayerReduction, isCorrectProtectionPrayer } from "./damage.js";
+import { resolveRolledDamage, applyPrayerReduction, isCorrectProtectionPrayer, applyFlatArmour } from "./damage.js";
 import { scheduleNpcRetaliation } from "./npcRetaliation.js";
 import {
   isNpcAlive,
@@ -559,6 +559,7 @@ var CombatSystem = class {
                 prayerCheckAt: pendingHit.prayerCheckAt,
                 weaponId: pendingHit.weaponId,
                 spellId: pendingHit.spellId,
+                ...(pendingHit.ignoresFlatArmour ? { ignoresFlatArmour: true } : {}),
                 ...(pendingHit.protectedByNpcPrayer === undefined ? {} : { protectedByNpcPrayer: pendingHit.protectedByNpcPrayer }),
               },
               {
@@ -823,6 +824,9 @@ var CombatSystem = class {
       "player" === attacker.kind
     ) {
       baseDamage = Math.max(0, Math.floor(baseDamage * combatContext.specDamageMultiplier));
+    }
+    if ("standard" === damageMode && "player" === attacker.kind && this.isNpc(target)) {
+      baseDamage = applyFlatArmour(baseDamage, target, attack);
     }
     // The encounter's say over a player's hit on one of its NPCs, at impact.
     if (combatContext.playerDamageOnNpc && "player" === attacker.kind && this.isNpc(target)) {

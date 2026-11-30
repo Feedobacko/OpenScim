@@ -1,3 +1,4 @@
+import { applyFlatArmour } from "../damage.js";
 import {
   getHitDelayWeaponKind,
   formulaStyleToAttackKind,
@@ -370,10 +371,14 @@ function awardAttackXp(attack, hitGroups) {
         0,
         Math.floor(scaledDamage * attack.specialAttackDamageMultiplier),
       );
+      // The target's flat armour, as applyHit takes it off as the hit lands (damage.js).
+      const armouredDamage = hitGroup.target
+        ? applyFlatArmour(multipliedDamage, hitGroup.target, { accuracySucceeded: true, style: hit.style ?? attack.finalStyle })
+        : multipliedDamage;
       const finalDamage =
         predictDamage && hitGroup.target
-          ? Math.max(0, Math.floor(predictDamage(multipliedDamage, { target: hitGroup.target, attack })))
-          : multipliedDamage;
+          ? Math.max(0, Math.floor(predictDamage(armouredDamage, { target: hitGroup.target, attack })))
+          : armouredDamage;
       const remainingHp = Math.max(0, hitGroup.hpAtLaunch - damageToTarget);
       damageToTarget += Math.min(finalDamage, remainingHp);
     }
