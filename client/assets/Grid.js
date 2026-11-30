@@ -15,6 +15,7 @@ import { isChatLocked, setChatTyping, subscribeChatLock, unlocksChat, LOCKED_CHA
 const wasdCameraOn = () => wasdCameraStore.getState().enabled;
 import { subscribeLobbyChat, getLobbyChatSnapshot, setLobbyChatDraft, sendLobbyChat, cancelChatPrompt, chatKeyStartsTyping, createChatboxMerge, PUBLIC_CHAT_MODES, setLobbyChatFilter, CLAN_CHAT_MODES, setClanChatFilter, CHAT_VIEW_TABS, setLobbyChatTab, chatboxTabLines, clearLobbyChatHistory } from "/net/lobbyChat.js";
 import { combatLevelColor } from "/util/combatLevelColor.js";
+import { combatStyleTooltip, INTERFACE_TOOLTIP_STYLE } from "/util/combatStyleTooltip.js";
 import { ClanPanel } from "/ui/clanPanel.js";
 import { replayMarkerStore, findUndoFrameIndex, addMarker, isOnTimeline, pickMarker, pickAutoMarker, nameNewAutoMarkers, describeMarker, isRollbackHeld, holdAfterRollback, releaseRollback, showReplayMessage } from "/replay/markers.js";
 import { createTickLogPanel } from "/replay/tickLogPanel.js";
@@ -28908,6 +28909,15 @@ var TooltipCard = pn.forwardRef(
         border: "1px solid " + cK.colors.border,
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.5)",
         padding: "4px",
+        // Optional: the game's pale-yellow tooltip of interface buttons.
+        ...(content.variant === "interface"
+          ? {
+              backgroundColor: INTERFACE_TOOLTIP_STYLE.background,
+              border: "1px solid " + INTERFACE_TOOLTIP_STYLE.border,
+              boxShadow: "none",
+              padding: "1px 3px",
+            }
+          : {}),
         display: "flex",
         flexDirection: "column",
         alignItems: "flex-start",
@@ -28929,7 +28939,10 @@ var TooltipCard = pn.forwardRef(
                     fontFamily: '"RuneScape Plain 11", sans-serif',
                     fontSize: Math.round(eA * 18) + "px",
                     color: eE.color,
-                    textShadow: "1px 1px 0 rgba(0, 0, 0, 0.7)",
+                    textShadow:
+                      content.variant === "interface"
+                        ? "none"
+                        : "1px 1px 0 rgba(0, 0, 0, 0.7)",
                     // Optional: text another player chose, kept from reordering the line around it.
                     ...(eE.isolate ? { unicodeBidi: "isolate" } : {}),
                   },
@@ -29000,6 +29013,7 @@ var qOe = () => {
       ref: eI,
       content: {
         lines: eK,
+        variant: content.variant,
       },
       scale: eG,
       style: {
@@ -32870,6 +32884,7 @@ var CombatContent = ({
     },
     pxSSB: "Category: ",
   };
+  const { bindTooltip: bindTooltip } = useTooltip();
   const eY = getWeaponCategoryDefinition(weaponId);
   const eZ = getCombatLevel(stats ?? createDefaultStats());
   const f0 = (0, pn.useMemo)(() => {
@@ -32980,6 +32995,7 @@ var CombatContent = ({
               BLe,
               {
                 active: ff,
+                ...bindTooltip(combatStyleTooltip(fc)),
                 onMouseDown: (fh) => {
                   if (fh.button === 0 && onAttackStyleChange) {
                     onAttackStyleChange(fe);
@@ -33032,6 +33048,7 @@ var CombatContent = ({
               {
                 active: ff,
                 thin: true,
+                ...bindTooltip(combatStyleTooltip(fc)),
                 onMouseDown: (fh) => {
                   if (fh.button === 0 && onAttackStyleChange) {
                     onAttackStyleChange(fe);
