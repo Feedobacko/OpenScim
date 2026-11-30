@@ -2,6 +2,7 @@ import { getRangedDefenceType, getPoweredStaffBaseMaxHit } from "../weapons.js";
 import { getBaseItemId } from "../../data/itemVariants.js";
 import { isArrowOrBolt, variantArrowsByItemId, isAmmoCompatibleWithWeapon } from "../ammunition.js";
 import { combatSpells } from "../../data/combatSpells.js";
+import { getMonsterElementalWeakness } from "../monsterStats.js";
 import {
   getSteadyStateHitChance,
   getSingleRollHitChance,
@@ -13,14 +14,18 @@ import {
 } from "../combatFormulas.js";
 import { applyGuaranteedHitOverrides } from "./roll.js";
 function buildReadyAttackPlan(attackSetup, profile) {
-  const accuracyRolls = getPlayerAccuracyRolls(
-    attackSetup.attacker,
-    attackSetup.target,
-    attackSetup.formulaStyle,
-    attackSetup.equipmentStats,
-    attackSetup.prayerMultipliers,
-    attackSetup.defenceStyle,
-    attackSetup.rangedDefenceType,
+  const weaknessPercent = attackSetup.elementalWeaknessPercent ?? 0;
+  const accuracyRolls = applyElementalWeaknessToAccuracy(
+    getPlayerAccuracyRolls(
+      attackSetup.attacker,
+      attackSetup.target,
+      attackSetup.formulaStyle,
+      attackSetup.equipmentStats,
+      attackSetup.prayerMultipliers,
+      attackSetup.defenceStyle,
+      attackSetup.rangedDefenceType,
+    ),
+    weaknessPercent,
   );
   const baseMaxHit = getFormulaMaxHit(
     attackSetup.attacker,
@@ -31,7 +36,9 @@ function buildReadyAttackPlan(attackSetup, profile) {
   const attackContext = {
     formulaStyle: attackSetup.formulaStyle,
     delivery: attackSetup.delivery,
-    maxHit: resolveProfileMaxHit(baseMaxHit, profile.maxHit),
+    maxHit:
+      resolveProfileMaxHit(baseMaxHit, profile.maxHit) +
+      Math.floor(((attackSetup.attacker.magicBaseMaxHit ?? 0) * weaknessPercent) / 100),
     accuracyRolls: accuracyRolls,
     standardAccuracyMode: attackSetup.standardAccuracyMode ?? "single_roll",
   };
@@ -74,6 +81,39 @@ function buildAttackPlanFromProfile(attackSetup) {
     default:
       return attackSetup.profile;
   }
+}
+// Elemental weakness (WIKI: Elemental weakness, Maximum magic hit). A spell of the standard spellbook whose
+// element the monster is weak to, a Strike to a Surge (not Flames of Zamorak, Ice Rush or a powered staff's attack):
+// - Damage: "Base Max x Elemental Weakness%", floored on its own, is added after the other magic damage sources
+//   (the profile's stages, the Slayer helmet's and the salve's among them).
+// - Accuracy: "1% magic accuracy" a point. inferred: the attack roll goes up by that share, floored, before the
+//   profile's own stages.
+// Each monster has one weakness ("we can only apply one weakness at a time"): the table's (monsterStats.js), or the
+// NPC's own formulaStats.elementalWeakness where an encounter sets one. The table's is read by NPC type, so a boss of
+// several versions (monsterStats.js) takes its default version's; they share one weakness so far. A target without
+// formulaStats (null: the sandbox's obstacles) has the table's, if any.
+function getElementalWeaknessPercent(resources, target) {
+  const formulaStats = target?.formulaStats;
+  const weakness =
+    formulaStats != null && "elementalWeakness" in formulaStats
+      ? formulaStats.elementalWeakness
+      : getMonsterElementalWeakness(target?.npcTypeId);
+  if (resources?.kind !== "spell" || !(weakness?.percent > 0)) {
+    return 0;
+  }
+  const spell = combatSpells.find((candidate) => candidate.name === resources.spellId);
+  return spell?.spellbook === "standard" && spell.element === weakness.element ? weakness.percent : 0;
+}
+function applyElementalWeaknessToAccuracy(accuracyRolls, weaknessPercent) {
+  if (weaknessPercent === 0) {
+    return accuracyRolls;
+  }
+  const attackRoll = accuracyRolls.attackRoll + Math.floor((accuracyRolls.attackRoll * weaknessPercent) / 100);
+  return {
+    attackRoll: attackRoll,
+    defenceRoll: accuracyRolls.defenceRoll,
+    chance: getSingleRollHitChance(attackRoll, accuracyRolls.defenceRoll),
+  };
 }
 function getBranchSelectionHitChance(resolvedAccuracy) {
   switch (resolvedAccuracy.kind) {
@@ -660,6 +700,7 @@ function buildPlayerAttackPlan(planInput) {
           defenceStyle: planInput.defenceStyle,
         }),
     rangedDefenceType: getRangedDefenceType(planInput.player.equipment.weapon),
+    elementalWeaknessPercent: getElementalWeaknessPercent(planInput.resources, planInput.target),
   });
   if (
     "ready" === attackPlan.kind &&
@@ -749,4 +790,4 @@ function detectVoidSetKind(equipment) {
 function throwUnhandledAttackRuntimeValue(runtimeValue) {
   throw new TypeError("Unhandled attack runtime value: " + JSON.stringify(runtimeValue));
 }
-export { buildPlayerAttackPlan, resolveBoltProcSpec };
+export { buildPlayerAttackPlan, resolveBoltProcSpec, getElementalWeaknessPercent };

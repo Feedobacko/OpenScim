@@ -39,6 +39,14 @@ function getMonsterFormulaStats(npcTypeId, version) {
     };
   }
 }
+// TABLE: the monster's elemental weakness, {element, percent}, or null where it has none. A spell of that element
+// hits it harder and likelier (playerAttack/plan.js), which reads it when a spell is cast; an NPC's own
+// formulaStats.elementalWeakness, null included, stands in its place.
+function getMonsterElementalWeakness(npcTypeId, version) {
+  const monster = version === undefined ? monsterByNpcTypeId.get(npcTypeId) : monsterByNpcTypeIdAndVersion.get(`${npcTypeId}:${version}`);
+  const weakness = monster?.elementalWeakness;
+  return weakness?.percent > 0 ? { element: weakness.element, percent: weakness.percent } : null;
+}
 function applyMonsterStatOverride(formulaStats, override) {
   if (!formulaStats || !override) {
     return formulaStats;
@@ -64,4 +72,4 @@ function applyMonsterStatOverride(formulaStats, override) {
     },
   };
 }
-export { getMonsterHitpoints, getMonsterFormulaStats, applyMonsterStatOverride };
+export { getMonsterHitpoints, getMonsterFormulaStats, getMonsterElementalWeakness, applyMonsterStatOverride };
