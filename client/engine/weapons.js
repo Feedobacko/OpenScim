@@ -16,8 +16,8 @@ function getPoweredStaffBaseMaxHit(weaponId, magicLevel) {
     case 27275: // Tumeken's shadow
     case 28547: // Corrupted tumeken's shadow
       return Math.max(1, Math.floor(magicLevel / 3) + 1);
-    case 28585: // Warped sceptre
-      return Math.floor((magicLevel * 8 + 963) / 37);
+    case 28585: // Warped sceptre: floor((8 Magic + 96) / 37), 16 at 62 to 24 at 99 (WIKI: Warped sceptre)
+      return Math.floor((magicLevel * 8 + 96) / 37);
     case 22555: // Thammaron's sceptre
       return Math.floor(magicLevel / 3) - 8;
     case 27665: // Accursed sceptre
