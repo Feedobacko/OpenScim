@@ -5,6 +5,7 @@ import { infernoMapSquare, infernoMapSquareOffsets, infernoExcludedStaticLocIds,
 import { infernoStartWaveKey, getInfernoSetup, buildInfernoControls } from "./controls.js";
 import { InfernoEncounter } from "./InfernoEncounter.js";
 import { infernoPillarDynamicLocs } from "./pillars.js";
+import { infernoCombatAchievements } from "./combatAchievements.js";
 
 export const definition = {
   kind: "inferno",
@@ -49,6 +50,8 @@ export const definition = {
       narrative: "TZKAL-ZUK DEFEATED",
       accent: "gold",
     },
+    // Its own judges of its combat achievements (client/combatAchievements/tracker.js).
+    combatAchievements: infernoCombatAchievements,
   },
   controls: buildInfernoControls(),
   retiredEntries: {
