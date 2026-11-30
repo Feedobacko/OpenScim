@@ -32,6 +32,7 @@ import { ZORYAS_FLOW_ATTACK_SPEED, isZoryasTome, getZoryasFlowAttacks, getZoryas
 import { isConflictionGauntletsAttack, isSameConflictionAttack } from "./projection.js";
 import { getChinchompaAreaConfig } from "./formula.js";
 import { planPlayerAttack, summarizePrimaryHitAccuracy, rollAttackPlanOutcome } from "./planPlayerAttack.js";
+import { isRatBoneWeapon } from "./profiles.js";
 // WIKI (Crumble Undead), its chatbox line on a target that is not undead.
 const CRUMBLE_UNDEAD_REFUSAL = "This spell only affects skeletons, zombies, ghosts and shades.";
 // The hand an Ascension crossbows shot takes on `tick` (OBS: see performPlayerAutoAttack's use).
@@ -912,6 +913,13 @@ function performPlayerAutoAttack(player, deps) {
     return;
   }
   if (isTileInsideFootprint(player.position, target.position, target.size)) {
+    return;
+  }
+  // WIKI (Bone mace, Bone shortbow, Bone staff): "You can only use this weapon against rats", manual casts included;
+  // the attack is given up. inferred: said when the attack would be made, as an ammunition refusal is.
+  if (isRatBoneWeapon(player.equipment.weapon) && !target.formulaStats?.attributes?.includes("rat")) {
+    deps.tickEvents.emit({ type: "game_message", kind: "game", segments: [{ text: "You can only use this weapon against rats." }] });
+    clearPlayerAttackTarget(player);
     return;
   }
   const nextAttackTick = deps.combatSystem.getNextAttackTick(player.id);

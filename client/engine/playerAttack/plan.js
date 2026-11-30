@@ -36,9 +36,11 @@ function buildReadyAttackPlan(attackSetup, profile) {
   const attackContext = {
     formulaStyle: attackSetup.formulaStyle,
     delivery: attackSetup.delivery,
+    // maxHitFlatBonus: damage added to the max hit, after its stages (profiles.js: the rat bone weapons against rats).
     maxHit:
       resolveProfileMaxHit(baseMaxHit, profile.maxHit) +
-      Math.floor(((attackSetup.attacker.magicBaseMaxHit ?? 0) * weaknessPercent) / 100),
+      Math.floor(((attackSetup.attacker.magicBaseMaxHit ?? 0) * weaknessPercent) / 100) +
+      (profile.maxHitFlatBonus ?? 0),
     accuracyRolls: accuracyRolls,
     standardAccuracyMode: attackSetup.standardAccuracyMode ?? "single_roll",
   };
