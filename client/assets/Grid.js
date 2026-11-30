@@ -30613,6 +30613,11 @@ var EDGE_LABELS = {
 };
 var tLe = -0.5;
 function nLe(ez, eA, eB, eC, eD, eE, eG) {
+  return rayBoxDistance(ez, eA, eB, eC, eD, eE, eG) !== null;
+}
+// How far along the ray it enters the box (0 from inside it), or null if it misses: the nearer of two objects under
+// the cursor is the one the game picks.
+function rayBoxDistance(ez, eA, eB, eC, eD, eE, eG) {
   const { origin: origin, direction: direction } = ez;
   let eM = -Infinity;
   let eN = Infinity;
@@ -30622,7 +30627,7 @@ function nLe(ez, eA, eB, eC, eD, eE, eG) {
     eM = Math.max(eM, Math.min(eO, eQ));
     eN = Math.min(eN, Math.max(eO, eQ));
   } else if (origin.x < eA || origin.x > eD) {
-    return false;
+    return null;
   }
   if (direction.y !== 0) {
     const eR = (eB - origin.y) / direction.y;
@@ -30630,7 +30635,7 @@ function nLe(ez, eA, eB, eC, eD, eE, eG) {
     eM = Math.max(eM, Math.min(eR, eS));
     eN = Math.min(eN, Math.max(eR, eS));
   } else if (origin.y < eB || origin.y > eE) {
-    return false;
+    return null;
   }
   if (0 !== direction.z) {
     const eT = (eC - origin.z) / direction.z;
@@ -30638,18 +30643,27 @@ function nLe(ez, eA, eB, eC, eD, eE, eG) {
     eM = Math.max(eM, Math.min(eT, eU));
     eN = Math.min(eN, Math.max(eT, eU));
   } else if (origin.z < eC || origin.z > eG) {
-    return false;
+    return null;
   }
-  return eN >= Math.max(eM, 0);
+  return eN >= Math.max(eM, 0) ? Math.max(eM, 0) : null;
+}
+// A pickable object's box: its footprint as it is turned, from a little under the ground under it to the top of its
+// model (an encounter's own scene object, `height`) or 2 over it (a map object), and how far along the ray that is.
+function locRayDistance(ray, { location, locType, baseZ = 0, height = 2 }) {
+  const turned = location.rotation === 1 || location.rotation === 3;
+  const sizeX = turned ? locType.sizeY : locType.sizeX;
+  const sizeY = turned ? locType.sizeX : locType.sizeY;
+  return rayBoxDistance(ray, location.localX, location.localY, baseZ + tLe, location.localX + sizeX, location.localY + sizeY, baseZ + height);
 }
 // An encounter's own scene objects that it gives a menu (rendering.js, SceneObjectRenderer.menuObjects), in the
-// shape of a map object of `locs`: picked before the map's, on any level, in a box over the ground under them
-// (`baseZ`). A map object stays one of level 0, picked over height 0.
+// shape of a map object of `locs`: picked on any level, in a box over the ground under them (`baseZ`) as high as
+// their model (`height`). A map object stays one of level 0, picked over height 0. The nearest under the cursor wins.
 function sceneObjectLocs(scene) {
   return (scene.getSceneObjectMenus?.() ?? []).map((object) => ({
     location: { id: object.id, localX: object.x, localY: object.y, rotation: 0, level: object.level },
     locType: { id: object.locId, name: object.name, actions: object.actions, sizeX: object.sizeX, sizeY: object.sizeY, isInteractive: true },
     baseZ: object.baseZ,
+    height: object.height,
     sceneObject: true,
   }));
 }
@@ -30659,7 +30673,9 @@ function pickableLocs(entityContext) {
   return own.length === 0 ? locs : [...own, ...locs];
 }
 function oLe(ez, eA, playerPosition) {
-  for (const { location: location, locType: locType, baseZ: baseZ = 0, sceneObject: sceneObject } of eA) {
+  let nearest = null;
+  for (const loc of eA) {
+    const { location: location, locType: locType, sceneObject: sceneObject } = loc;
     if (0 !== location.level && !sceneObject) {
       continue;
     }
@@ -30679,7 +30695,8 @@ function oLe(ez, eA, playerPosition) {
       rotation2 === 1 || rotation2 === 3 ? locType.sizeY : locType.sizeX;
     const eK =
       1 === rotation2 || 3 === rotation2 ? locType.sizeX : locType.sizeY;
-    if (nLe(ez, localX2, localY2, baseZ + tLe, localX2 + eI, localY2 + eK, baseZ + 2)) {
+    const distance = locRayDistance(ez, loc);
+    if (distance !== null && (nearest === null || distance < nearest.distance)) {
       let coord = [localX2, localY2];
       if (eI > 1 || eK > 1) {
         if (Array.isArray(playerPosition) && playerPosition.length >= 2) {
@@ -30690,13 +30707,14 @@ function oLe(ez, eA, playerPosition) {
           coord = [localX2 + (eI >> 1), localY2 + (eK >> 1)];
         }
       }
-      return {
+      nearest = {
         locType: locType,
         coord: coord,
+        distance: distance,
       };
     }
   }
-  return null;
+  return nearest && { locType: nearest.locType, coord: nearest.coord };
 }
 function rLe(ez) {
   const eA = {
@@ -30874,9 +30892,9 @@ function rLe(ez) {
         if (0 === locs.length) {
           return [];
         }
-        const eW = [];
+        const hits = [];
         for (const eX of locs) {
-          const { location: location, locType: locType, baseZ: baseZ = 0, sceneObject: sceneObject } = eX;
+          const { location: location, locType: locType, sceneObject: sceneObject } = eX;
           if (location.level !== 0 && !sceneObject) {
             continue;
           }
@@ -30891,8 +30909,10 @@ function rLe(ez) {
           const f5 =
             1 === rotation3 || rotation3 === 3 ? locType.sizeX : locType.sizeY;
           let f6;
+          let distance = 0;
           if (eS) {
-            f6 = nLe(eS, localX3, localY3, baseZ + tLe, localX3 + f4, localY3 + f5, baseZ + 2);
+            distance = locRayDistance(eS, eX);
+            f6 = distance !== null;
           } else if (eT) {
             const [f7, f8] = eT;
             f6 =
@@ -30915,10 +30935,11 @@ function rLe(ez) {
                 f9 = [localX3 + (f4 >> 1), localY3 + (f5 >> 1)];
               }
             }
-            eW.push(...dLe(locType, f9, eV));
+            hits.push({ distance, entries: dLe(locType, f9, eV) });
           }
         }
-        return eW;
+        // Nearest first (a stable sort: equal ones as they were listed).
+        return hits.sort((a, b) => a.distance - b.distance).flatMap((hit) => hit.entries);
       })(eA.zpyrs(eE, null), tile, entityContext, onTileClick),
       eN,
       eO,

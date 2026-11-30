@@ -40353,6 +40353,24 @@ function l_(e) {
   }
 }
 var o_ = new Set();
+// How high an object's model stands over its placement, in tiles: the top of its highest vertex in any frame (model
+// units, 128 to a tile, up negative), with its animation's height offset; kept on the drawn object, whose geometry it
+// is. Undefined for one with no vertices, which Grid.js picks in its box of old.
+function menuObjectHeight(entry) {
+  if (entry.menuHeight === undefined) {
+    let top = -Infinity;
+    for (const frame of entry.frameCommands ?? []) {
+      for (const command of frame) {
+        const positions = command.positions ?? [];
+        for (let i = 1; i < positions.length; i += 3) {
+          top = Math.max(top, -positions[i]);
+        }
+      }
+    }
+    entry.menuHeight = Number.isFinite(top) ? Math.max(0, top + (entry.seqType?.heightOffset ?? 0)) / 128 : null;
+  }
+  return entry.menuHeight ?? undefined;
+}
 var SceneObjectRenderer = class {
   constructor(e) {
     ce(this, "locModelLoader", undefined);
@@ -40545,12 +40563,13 @@ var SceneObjectRenderer = class {
   }
   // The objects drawn now whose encounter gives them a menu: `data.menu` of a scene object spec, true for the
   // name and options of the object in the cache, or { name?, actions? } of the encounter's own (either falling back
-  // to the cache's). Each with its footprint, as it is turned, and the height of the ground under it, so that the
-  // menus of Grid.js pick it as they pick a map object, on whatever level it is drawn. Opt-in: a spec without
-  // `menu` is not picked, as before.
+  // to the cache's). Each with its footprint, as it is turned, the height of the ground under it and the height of
+  // its model above that, so that the menus of Grid.js pick it as they pick a map object, on whatever level it is
+  // drawn, and only as high as it stands. Opt-in: a spec without `menu` is not picked, as before.
   menuObjects() {
     const a = [];
-    this.objects.forEach(({ spec: spec }) => {
+    this.objects.forEach((entry) => {
+      const spec = entry.spec;
       const data = spec.data;
       if (!data?.menu) {
         return;
@@ -40580,6 +40599,7 @@ var SceneObjectRenderer = class {
         sizeX: sceneFootprint.sizeX,
         sizeY: sceneFootprint.sizeY,
         baseZ: Gb(this.terrainHeights, data.localX, data.localY, sceneFootprint.sizeX, sceneFootprint.sizeY),
+        height: menuObjectHeight(entry),
       });
     });
     return a;
