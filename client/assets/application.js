@@ -17884,6 +17884,7 @@ function Ppe({
     handleDeathChargeCast: handleDeathChargeCast,
     handleThrallCast: handleThrallCast,
     handleVengeanceCast: handleVengeanceCast,
+    handleSpellbookSwapCast: handleSpellbookSwapCast,
     handleMechanicsConfigChange: handleMechanicsConfigChange,
     setupContext: setupContext,
     handleQuickPrayerToggle: handleQuickPrayerToggle,
@@ -18172,6 +18173,7 @@ function Ppe({
       onDeathChargeCast: handleDeathChargeCast,
       onThrallCast: handleThrallCast,
       onVengeanceCast: handleVengeanceCast,
+      onSpellbookSwapCast: handleSpellbookSwapCast,
       onMechanicsConfigChange: handleMechanicsConfigChange,
       onOffensivePrayerChange: handleOffensivePrayerChange,
       onIndependentPrayerChange: handleIndependentPrayerChange,
@@ -18284,6 +18286,7 @@ function Ppe({
       handleDeathChargeCast,
       handleThrallCast,
       handleVengeanceCast,
+      handleSpellbookSwapCast,
       handleMechanicsConfigChange,
       setupContext,
       handleQuickPrayerToggle,
@@ -50311,6 +50314,7 @@ function AppShell({ devHarness: devHarness } = {}) {
     handleDeathChargeCast: handleDeathChargeCast,
     handleThrallCast: handleThrallCast,
     handleVengeanceCast: handleVengeanceCast,
+    handleSpellbookSwapCast: handleSpellbookSwapCast,
     handleQuickPrayerToggle: handleQuickPrayerToggle,
     handleOffensivePrayerChange: handleOffensivePrayerChange,
     handleIndependentPrayerChange: handleIndependentPrayerChange,
@@ -53169,6 +53173,8 @@ function AppShell({ devHarness: devHarness } = {}) {
                                       handleThrallCast,
                                     handleVengeanceCast:
                                       handleVengeanceCast,
+                                    handleSpellbookSwapCast:
+                                      handleSpellbookSwapCast,
                                     handleMechanicsConfigChange:
                                       handleMechanicsConfigChange,
                                     setupContext: rP,

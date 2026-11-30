@@ -51,6 +51,7 @@ const toAction = {
   castDeathCharge: () => ({ type: "castDeathCharge" }),
   castVengeance: () => ({ type: "castVengeance" }),
   castThrall: (spell) => ({ type: "castThrall", spell }),
+  castSpellbookSwap: (spellbook) => ({ type: "castSpellbookSwap", spellbook }),
   setCtrlClickOverride: (ctrlKey) => ({ type: "ctrlClick", ctrlKey }),
   swapInventorySlots: (from, to) => ({ type: "swapInventory", from, to }),
   queueAttackTarget: (targetId, spellName = null) => (spellName ? { type: "manualCast", targetId, spellName } : { type: "attackTarget", targetId }),

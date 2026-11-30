@@ -6,11 +6,11 @@ import fs from "node:fs";
 const grid = fs.readFileSync(new URL("../client/assets/Grid.js", import.meta.url), "utf8");
 const start = grid.indexOf("var LUNAR_GRID = [");
 const block = grid.slice(start, grid.indexOf("];", start));
-const spells = [...block.matchAll(/IPe\("([a-z_0-9]+)", "([^"]+)", "([a-z]+)", (\d+|getRequiredMagicLevel\("Vengeance"\))/g)].map(([, icon, label, category, level]) => ({
+const spells = [...block.matchAll(/IPe\("([a-z_0-9]+)", "([^"]+)", "([a-z]+)", (\d+|getRequiredMagicLevel\("[A-Za-z ]+"\))/g)].map(([, icon, label, category, level]) => ({
   icon,
   label,
   category,
-  level: level.startsWith("get") ? 94 : Number(level),
+  level: level.startsWith("get") ? { "Vengeance": 94, "Spellbook Swap": 96 }[label] : Number(level),
 }));
 assert.equal(spells.length, 46, "the whole book");
 assert.match(grid, /iconDir: FPe\(\) \+ "\/lunar_spell",\s*grid: LUNAR_GRID,\s*available: true,/);
@@ -29,6 +29,11 @@ assert.match(grid, /handleVengeanceCast: \(\) => \{[\s\S]{0,200}injectAction\(\{
 // carries the engine's cooldown, and the check that lights an icon (and lets a click cast) refuses while it runs.
 assert.match(grid, /vengeanceCooldownTicks: simulationState\.combatTimers\?\.vengeanceCooldownTicks \?\? 0,/);
 assert.match(grid, /function OPe\(ez, eA\) \{\s*\/\/[^\n]*\n\s*if \(ez\.label === "Vengeance" && eA\?\.vengeanceCooldownTicks > 0\) \{\s*return false;/);
+
+// Spellbook Swap: supported likewise, with its menu of the three books (client/engine/spellbookSwap.js).
+assert.deepEqual(spells.find((spell) => spell.label === "Spellbook Swap"), { icon: "spellbook_swap", label: "Spellbook Swap", category: "utility", level: 96 });
+assert.match(block, /IPe\("spellbook_swap", "Spellbook Swap", "utility", getRequiredMagicLevel\("Spellbook Swap"\), getSpellRuneTypes\("Spellbook Swap"\), true\)/);
+assert.match(grid, /handleSpellbookSwapCast: \(spellbook\) => \{[\s\S]{0,200}injectAction\(\{ type: "castSpellbookSwap", spellbook \}\)/);
 
 // Four icons each, from the manifest (npm run assets fetches them).
 const manifest = new Set(JSON.parse(fs.readFileSync(new URL("../tools/assets/manifest.json", import.meta.url), "utf8")).files.map((file) => file.path));

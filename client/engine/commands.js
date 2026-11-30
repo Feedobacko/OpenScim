@@ -21,7 +21,7 @@ const refusedActions = new Set(["setBossHp", "applyBossHpPreset"]);
 const actionTypes = new Set([
   "protectionPrayer", "offensivePrayer", "independentPrayer", "equipFromInventory", "equipAmmoFromInventory",
   "unequipAmmo", "itemAction", "unequip", "specialAttackToggle", "runToggle", "quickPrayerToggle",
-  "castMarkOfDarkness", "castDeathCharge", "castVengeance", "castThrall", "ctrlClick", "swapInventory",
+  "castMarkOfDarkness", "castDeathCharge", "castVengeance", "castThrall", "castSpellbookSwap", "ctrlClick", "swapInventory",
   "attackTarget", "manualCast", "equipmentSlotClick", "attackStyleChange", "selectedSpellChange", "dropItem",
   "pickupGroundItem", "encounterCommand",
 ]);

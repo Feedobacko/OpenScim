@@ -538,6 +538,7 @@ function launchPlayerAttack(attack) {
         const tick = attack.deps.world.tick;
         applySpecialAttackEffects(player, target, 0, launchEffects, tick, "on-fire");
       }
+      if (attack.spellId !== undefined) attack.deps.onSpellCast?.(attack.spellId);
       attack.deps.onPlayerAttackStarted?.({
         tick: attack.deps.world.tick,
         sourceId: attack.player.id,

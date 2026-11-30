@@ -132,6 +132,7 @@ var SPELL_MAGIC_LEVEL_REQUIREMENTS = {
   [MARK_OF_DARKNESS_SPELL]: 59,
   [DEATH_CHARGE_SPELL]: 80,
   [VENGEANCE_SPELL]: 94, // WIKI: Vengeance
+  "Spellbook Swap": 96, // WIKI: Spellbook Swap
   "Resurrect Greater Ghost": 76,
   "Resurrect Greater Skeleton": 76,
   "Resurrect Greater Zombie": 76,
@@ -188,6 +189,7 @@ var SPELL_RUNE_REQUIREMENTS = {
   [MARK_OF_DARKNESS_SPELL]: [RUNE_ITEM_IDS.cosmic, RUNE_ITEM_IDS.soul],
   [DEATH_CHARGE_SPELL]: [RUNE_ITEM_IDS.death, RUNE_ITEM_IDS.blood, RUNE_ITEM_IDS.soul],
   [VENGEANCE_SPELL]: [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth, RUNE_ITEM_IDS.death], // WIKI: 4 astral, 10 earth, 2 death
+  "Spellbook Swap": [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.cosmic, RUNE_ITEM_IDS.law], // WIKI: 3 astral, 2 cosmic, 1 law
   "Resurrect Greater Ghost": [RUNE_ITEM_IDS.fire, RUNE_ITEM_IDS.blood, RUNE_ITEM_IDS.cosmic],
   "Resurrect Greater Skeleton": [RUNE_ITEM_IDS.fire, RUNE_ITEM_IDS.blood, RUNE_ITEM_IDS.cosmic],
   "Resurrect Greater Zombie": [RUNE_ITEM_IDS.fire, RUNE_ITEM_IDS.blood, RUNE_ITEM_IDS.cosmic],

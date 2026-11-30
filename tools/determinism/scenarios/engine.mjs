@@ -1275,4 +1275,30 @@ export const scenarios = [
       if (tick === 1) api.act({ type: "castVengeance" });
     },
   },
+  {
+    // Spellbook Swap (spellbookSwap.js), from the Lunar book: to Arceuus on tick 1, whose resurrection on tick 10
+    // puts the book back; to Ancient on tick 20, whose Ice Barrage cast at Yama on tick 30 puts it back; to the
+    // standard book on tick 40, left to run out (its warning 100 ticks after the change, back 200 after it). A
+    // second swap on tick 41, while one is under way, does nothing.
+    name: "engine/spellbook-swap",
+    kind: "yama_p3",
+    seed: 68,
+    ticks: 250,
+    mechanics: dummy,
+    stats: {
+      attack: { current: 99, max: 99 }, strength: { current: 99, max: 99 }, defence: { current: 99, max: 99 }, ranged: { current: 99, max: 99 },
+      magic: { current: 99, max: 99 }, prayer: { current: 70, max: 70 }, hitpoints: { current: 99, max: 99 }, agility: { current: 99, max: 99 },
+    },
+    equipment: { ...magicGear.equipment, weapon: 24425 /* Eldritch nightmare staff */, shield: 25818 /* Book of the Dead */ },
+    inventory: [9075 /* Astral rune */, rune.cosmic, rune.law, rune.fire, rune.blood, rune.water, rune.death],
+    supplies: { spellbook: "lunar" },
+    script(tick, api) {
+      if (tick === 1) api.act({ type: "castSpellbookSwap", spellbook: "arceuus" });
+      if (tick === 10) api.act({ type: "castThrall", spell: "Resurrect Greater Ghost" });
+      if (tick === 20) api.act({ type: "castSpellbookSwap", spellbook: "ancient" });
+      if (tick === 30) castOn(api, boss(api).id, "Ice Barrage");
+      if (tick === 40) api.act({ type: "castSpellbookSwap", spellbook: "standard" });
+      if (tick === 41) api.act({ type: "castSpellbookSwap", spellbook: "ancient" });
+    },
+  },
 ];

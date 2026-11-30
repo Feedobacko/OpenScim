@@ -36,6 +36,10 @@ await runScenario(twoPlayers, {
     assert.equal(stateHash(a), stateHash(live), "the commands play the harness's own run");
     assert.equal(a.getEncounterOutcome().phase, "victory");
 
+    // The self casts a player sends, Spellbook Swap among them (review of #246), are kept.
+    for (const action of [{ type: "castVengeance" }, { type: "castThrall", spell: "Resurrect Greater Ghost" }, { type: "castSpellbookSwap", spellbook: "arceuus" }]) {
+      assert.equal(isValidCommand(a, { playerId: "player", type: "action", action }), true, action.type);
+    }
     // What a client must drop, all of them alike.
     assert.equal(isValidCommand(a, { playerId: "player:7", type: "walk", tile: [1, 1] }), false, "a player the run does not hold");
     assert.equal(isValidCommand(a, { playerId: "player", type: "walk", tile: [1.5, 1] }), false, "not a tile");

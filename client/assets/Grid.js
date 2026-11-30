@@ -10721,7 +10721,7 @@ var LUNAR_GRID = [
   IPe("vengeance_other", "Vengeance Other", "combat", 93, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.earth, RUNE_ITEM_IDS.death]),
   IPe("vengeance", "Vengeance", "combat", getRequiredMagicLevel("Vengeance"), getSpellRuneTypes("Vengeance"), true),
   IPe("heal_group", "Heal Group", "utility", 95, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.law, RUNE_ITEM_IDS.blood]),
-  IPe("spellbook_swap", "Spellbook Swap", "utility", 96, [RUNE_ITEM_IDS.astral, RUNE_ITEM_IDS.cosmic, RUNE_ITEM_IDS.law]),
+  IPe("spellbook_swap", "Spellbook Swap", "utility", getRequiredMagicLevel("Spellbook Swap"), getSpellRuneTypes("Spellbook Swap"), true),
 ];
 function FPe() {
   return "/assets/ui/packs/" + uie() + "/spells";
@@ -23028,6 +23028,16 @@ function useSimulationWiring({
         gs(() => {
           gM.recordAction({ type: "castVengeance" });
           fm.current.injectAction({ type: "castVengeance" });
+          fp(fm.current.getState());
+        });
+      }
+    },
+    // Spellbook Swap, of the Lunar spellbook (client/engine/spellbookSwap.js), to the book chosen.
+    handleSpellbookSwapCast: (spellbook) => {
+      if (!gM.replayMode) {
+        gs(() => {
+          gM.recordAction({ type: "castSpellbookSwap", spellbook });
+          fm.current.injectAction({ type: "castSpellbookSwap", spellbook });
           fp(fm.current.getState());
         });
       }
@@ -38484,6 +38494,7 @@ var SpellbookContent = ({
   onDeathChargeCast: onDeathChargeCast,
   onThrallCast: onThrallCast,
   onVengeanceCast: onVengeanceCast,
+  onSpellbookSwapCast: onSpellbookSwapCast,
   onReplayCursorClick: onReplayCursorClick,
   runeContext: runeContext,
   armedSpell: eG = null,
@@ -38641,7 +38652,7 @@ var SpellbookContent = ({
   };
   const { bindTooltip: bindTooltip } = useTooltip();
   const f3 = usePanelContentScale();
-  const { bindContextMenu: bindContextMenu } = useContextMenu();
+  const { bindContextMenu: bindContextMenu, showContextMenu: showContextMenu } = useContextMenu();
   const f5 = SPELLBOOKS[ez];
   const [f6, f7] = (0, pn.useState)(null);
   const f8 = (0, pn.useRef)(null);
@@ -39089,13 +39100,34 @@ var SpellbookContent = ({
                 const fN = fi.has(fH.icon);
                 const fO = "home_teleport" === fH.icon;
                 const isThrall = fH.supported === true && fH.label.startsWith("Resurrect Greater ");
+                // Spellbook Swap: a menu of the three books (WIKI: its right-click options), left click or right.
+                const isSpellbookSwap = "Spellbook Swap" === fH.label && !!onSpellbookSwapCast;
                 const fP =
                   fO ||
                   "Mark of Darkness" === fH.label ||
                   "Death Charge" === fH.label ||
                   "Vengeance" === fH.label ||
-                  isThrall;
+                  isThrall ||
+                  isSpellbookSwap;
                 const fQ = OPe(fH, runeContext);
+                const spellbookSwapMenu = isSpellbookSwap
+                  ? {
+                      entries: [
+                        ...[
+                          ["standard", "Standard"],
+                          ["ancient", "Ancient"],
+                          ["arceuus", "Arceuus"],
+                        ].map(([book, name]) => ({
+                          action: name,
+                          target: fH.label,
+                          onClick: fQ ? () => onSpellbookSwapCast(book) : undefined,
+                        })),
+                        {
+                          action: "Cancel",
+                        },
+                      ],
+                    }
+                  : null;
                 const fR = fQ
                   ? fO
                     ? onHomeTeleportCast
@@ -39107,7 +39139,9 @@ var SpellbookContent = ({
                           ? () => onThrallCast(fH.label)
                           : "Vengeance" === fH.label
                             ? onVengeanceCast
-                            : undefined
+                            : isSpellbookSwap
+                              ? (fY) => fY && showContextMenu(spellbookSwapMenu, fY.clientX, fY.clientY)
+                              : undefined
                   : undefined;
                 const fS = f0.aRqgA(!fP, fQ) && "combat" === fH.category;
                 const fU = eG === fH.label;
@@ -39173,6 +39207,8 @@ var SpellbookContent = ({
                         onCast: fR,
                         onToggleHidden: () => onToggleHidden(ez, fH.icon),
                       })
+                    : spellbookSwapMenu
+                      ? spellbookSwapMenu
                     : fP
                       ? {
                           entries: [
@@ -39231,7 +39267,7 @@ var SpellbookContent = ({
                             );
                           }
                         } else {
-                          fR();
+                          fR(fY);
                           onReplayCursorClick?.(
                             fY.clientX,
                             fY.clientY,
@@ -52380,6 +52416,7 @@ var GamePanel = Q$e(
     onDeathChargeCast: onDeathChargeCast,
     onThrallCast: onThrallCast,
     onVengeanceCast: onVengeanceCast,
+    onSpellbookSwapCast: onSpellbookSwapCast,
     onHomeTeleportCast: onHomeTeleportCast,
     inventory: inventory,
     inventoryPreviewResetToken: inventoryPreviewResetToken,
@@ -53122,6 +53159,7 @@ var GamePanel = Q$e(
             onDeathChargeCast: onDeathChargeCast,
             onThrallCast: onThrallCast,
             onVengeanceCast: onVengeanceCast,
+            onSpellbookSwapCast: onSpellbookSwapCast,
             onHomeTeleportCast: onHomeTeleportCast,
             onReplayCursorClick: onReplayCursorClick,
             reorderMode: hi,
@@ -54691,6 +54729,7 @@ var Grid = (ez) => {
     onDeathChargeCast: onDeathChargeCast,
     onThrallCast: onThrallCast,
     onVengeanceCast: onVengeanceCast,
+    onSpellbookSwapCast: onSpellbookSwapCast,
     onRunToggle: onRunToggle,
     onSpecialAttackToggle: onSpecialAttackToggle,
     onAttackStyleChange: onAttackStyleChange,
@@ -56990,6 +57029,7 @@ var Grid = (ez) => {
                           onDeathChargeCast: onDeathChargeCast,
                           onThrallCast: onThrallCast,
                           onVengeanceCast: onVengeanceCast,
+                          onSpellbookSwapCast: onSpellbookSwapCast,
                           onHomeTeleportCast:
                             encounterKind !== "lobby"
                               ? onReturnToLobby
