@@ -3,6 +3,7 @@ import { getBaseItemId } from "../../data/itemVariants.js";
 import { isArrowOrBolt, variantArrowsByItemId, isAmmoCompatibleWithWeapon } from "../ammunition.js";
 import { combatSpells } from "../../data/combatSpells.js";
 import { getMonsterElementalWeakness } from "../monsterStats.js";
+import { getRequiredMagicLevel } from "../spells.js";
 import {
   getSteadyStateHitChance,
   getSingleRollHitChance,
@@ -597,6 +598,24 @@ function getAttackEquipmentStats(planInput) {
       return throwUnhandledAttackRuntimeValue(planInput.resources);
   }
 }
+// The elemental spells (WIKI: Wind Strike to Fire Surge): a spell's max hit is its tier's highest (combatSpells.js,
+// Fire's) less a step for each element of the tier the player's Magic level has not reached yet: Wind Strike hits 2
+// below level 5, 4 from 5, 6 from 9, 8 from 13; Wind Bolt 9 to 12 (at 23, 29, 35). The step is 2 for the strikes,
+// 1 for the rest. inferred: the Magic level is the current one, boosted, as for Magic Dart. WIKI (Chaos gauntlets):
+// worn, a bolt spell's max hit is 3 more.
+var elementalTierSteps = { Strike: 2, Bolt: 1, Blast: 1, Wave: 1, Surge: 1 };
+var elementOrder = ["Wind", "Water", "Earth", "Fire"];
+var CHAOS_GAUNTLETS_ITEM_ID = 777;
+function getStandardSpellMaxHit(spell, magicLevel, handsItemId) {
+  const tier = spell.name.split(" ")[1];
+  const step = elementalTierSteps[tier];
+  if (spell.element === null || step === undefined) {
+    return spell.maxHit;
+  }
+  const unreached = magicLevel === undefined ? 0 : elementOrder.filter((element) => (getRequiredMagicLevel(element + " " + tier) ?? 0) > magicLevel).length;
+  const chaosGauntlets = tier === "Bolt" && handsItemId !== undefined && getBaseItemId(handsItemId) === CHAOS_GAUNTLETS_ITEM_ID ? 3 : 0;
+  return spell.maxHit - step * unreached + chaosGauntlets;
+}
 function getMagicBaseMaxHit(planInput) {
   if ("magic" !== planInput.formulaStyle) {
     return;
@@ -615,7 +634,7 @@ function getMagicBaseMaxHit(planInput) {
           ? Math.floor(magicLevel / 6) + 13
           : Math.floor(magicLevel / 10) + 10;
       } else {
-        return selectedSpell.maxHit;
+        return getStandardSpellMaxHit(selectedSpell, planInput.player.stats.magic.current, planInput.player.equipment.hands);
       }
     }
     case "none":
@@ -792,4 +811,4 @@ function detectVoidSetKind(equipment) {
 function throwUnhandledAttackRuntimeValue(runtimeValue) {
   throw new TypeError("Unhandled attack runtime value: " + JSON.stringify(runtimeValue));
 }
-export { buildPlayerAttackPlan, resolveBoltProcSpec, getElementalWeaknessPercent };
+export { buildPlayerAttackPlan, resolveBoltProcSpec, getElementalWeaknessPercent, getStandardSpellMaxHit };
