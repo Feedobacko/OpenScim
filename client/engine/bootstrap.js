@@ -13,6 +13,8 @@ var engineBootstrapSchema = zObject({
     }),
   }).passthrough(),
   startHp: zNumber().finite().optional(),
+  // A player carried from the fight before (playerCarry.js).
+  carriedPlayer: zObject({}).passthrough().optional(),
   enableIntro: zBoolean(),
   encounterConfig: zRecord(zString(), zUnknown()).optional(),
   mechanicsConfig: zRecord(zString(), zUnknown()),

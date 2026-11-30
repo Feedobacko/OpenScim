@@ -100,6 +100,7 @@ import {
 } from "./consumables.js";
 import { canCastSpell, VENGEANCE_SPELL } from "./spells.js";
 import { activateVengeance, tickVengeanceCooldown, vengeanceCast, vengeanceExperience } from "./vengeance.js";
+import { applyPlayerCarry, capturePlayerCarry } from "./playerCarry.js";
 import { isThrallSpell, getThrallCastRefusal, resurrectThrall, runThrallTurn, getThrallSnapshot } from "./thralls.js";
 import { applyPrayerActions, hasEnhancedPrayerRestoration } from "./prayers.js";
 import { resolveAttackResources } from "./attackResources.js";
@@ -953,6 +954,9 @@ var SimulationEngine = class {
     this.encounterConfig = options.encounterConfig;
     this.configuredStats = resetStatsToMax(options.stats ?? createDefaultStats());
     this.startHp = Number.isFinite(options.startHp) ? options.startHp : undefined;
+    // A player carried from the fight before (playerCarry.js); none: the setup's. Set only when there is one, so
+    // that a fight without one keeps the engine's fields (and its digests) as they were.
+    if (options.carriedPlayer) this.carriedPlayer = options.carriedPlayer;
     this.applyArenaConfig(this.encounter);
     const startPosition = options.startPos ?? this.getDefaultStartPosition(this.encounter);
     this.runStartPosition = [...startPosition];
@@ -1319,6 +1323,12 @@ var SimulationEngine = class {
         1,
         Math.min(Math.floor(this.startHp), player.vitals.maxHp),
       );
+    }
+    // A carried player is as the fight before ended, and does not take its pre-pots again.
+    if (this.carriedPlayer) {
+      applyPlayerCarry(player, this.carriedPlayer, 0);
+      this.syncActivePrayerList();
+      this.prepotApplied = true;
     }
     this.syncVitalsToStats();
     this.logEvent({
@@ -4330,6 +4340,7 @@ var SimulationEngine = class {
           : {
               startHp: this.startHp,
             }),
+        ...(this.carriedPlayer === undefined ? {} : { carriedPlayer: structuredClone(this.carriedPlayer) }),
         enableIntro: this._introEnabled,
         ...(undefined === this.encounterConfig
           ? {}
@@ -4358,6 +4369,10 @@ var SimulationEngine = class {
       },
       ...(this.playerSlots ? { players: this.getOtherPlayersRunConfig() } : {}),
     };
+  }
+  /** The player as it is now, to carry into the next fight (playerCarry.js). */
+  capturePlayerCarry() {
+    return capturePlayerCarry(this.player(), this.worldState.tick);
   }
   // The other players of the run as a recording starts them (bootstrap.js,
   // parseRecordedPlayers).
@@ -4391,6 +4406,8 @@ var SimulationEngine = class {
   applyBootstrap(bootstrap) {
     this.configuredStats = resetStatsToMax(bootstrap.baseStats);
     this.startHp = Number.isFinite(bootstrap.startHp) ? bootstrap.startHp : undefined;
+    if (bootstrap.carriedPlayer) this.carriedPlayer = bootstrap.carriedPlayer;
+    else delete this.carriedPlayer;
     this._introEnabled = bootstrap.enableIntro;
     this._attackStylePerCategory = {
       ...bootstrap.attackStylePerCategory,
@@ -4554,7 +4571,8 @@ var SimulationEngine = class {
   }
   applyPrepot() {
     this.prepotApplied = true;
-    if (!this.mechanicsConfig.autoPrepot) {
+    // A carried player drank before the fight it comes from (playerCarry.js).
+    if (!this.mechanicsConfig.autoPrepot || this.carriedPlayer) {
       return;
     }
     const player = this.player();

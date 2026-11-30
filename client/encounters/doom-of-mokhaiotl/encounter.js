@@ -1,7 +1,7 @@
 // Doom of Mokhaiotl (https://oldschool.runescape.wiki/w/Doom_of_Mokhaiotl):
-// one delve of the boss, chosen in the set-up (1 to 8). What the delve
-// changes, and where each number comes from, is in delves.js; the room's
-// hazards are in hazards.js.
+// one delve of the boss, chosen in the set-up (1 to 8), or a run from it on to
+// delve 8 (runKey, below). What the delve changes, and where each number comes
+// from, is in delves.js; the room's hazards are in hazards.js.
 //
 // He stands in the middle of his room. His first attack comes 6 ticks in;
 // then, every attack:
@@ -60,6 +60,13 @@ const playerStart = [31, 28];
 export const bossActorId = "doom";
 export const doomNpcTypeId = npcTypeIds.doom;
 export const delveKey = "doomDelve";
+// A run of delves (the setup's "Run"): "on" goes on from each kill to the next delve, to delve 8, as the game's
+// delving deeper does; otherwise (none, "off") a fight is the one delve. Delve 1's kill hands the run over to the
+// room below at delve 2 (an outcome's `next`, carrying the player: engine/playerCarry.js); there each kill leads
+// into the next delve in the same fight. WIKI: after a kill "the Doom burrows down", and the player goes on
+// through the hole it leaves, or claims and leaves. inferred: the next delve starts as his despawn ends (7 ticks),
+// the game's prompt there left out (the wiki: he does not surface until the player answers it or acts).
+export const runKey = "doomRun";
 const ticksFromDefeatToVictory = 7; // the despawn sequence
 
 const formulaStyles = { range: "ranged", magic: "magic", melee: "melee_crush" };
@@ -183,6 +190,9 @@ class DemonicShield {
 
 class DoomEncounter {
   kind = doomKind;
+  // runKey joins these only for a run (configureRunStart): the encounter's defaults have no runKey, so a fight of one
+  // delve would have a replay rebuild capture `doomRun: undefined` into the mechanics the live run never had, and the
+  // longer list itself is a field a fight of one delve did not have.
   runStartMechanicsKeys = [delveKey];
   constructor(firstDelve = 1) {
     this.firstDelve = firstDelve;
@@ -204,13 +214,18 @@ class DoomEncounter {
     this.rules ??= delveRules(1);
     this.startRun();
   }
-  // Everything a run starts with; again when the delve is chosen.
-  startRun() {
-    this.now = 0;
-    this.tasks = [];
+  // Everything a run starts with; again when the delve is chosen, and as a run goes deeper (`descending`: the clock
+  // goes on, and the acid stays, but at delve 6: WIKI, Strategies, acid blood carries over between delves and
+  // delve 6 clears it).
+  startRun(descending = false) {
+    // Going deeper, the kill has cleared his tasks; what it set off (the holy water) still falls.
+    if (!descending) {
+      this.now = 0;
+      this.tasks = [];
+    }
     this.pendingDamages = [];
     this.phase = "attacks";
-    this.nextAt = firstAttackTicks;
+    this.nextAt = this.now + firstAttackTicks;
     this.orbsSinceRock = null; // null: none thrown yet, or a shield or burrow since
     this.attacksMade = 0;
     this.turnsSinceWave = 0; // towards the shockwave, delves 1-4
@@ -223,7 +238,7 @@ class DoomEncounter {
     this.rocks.reset();
     this.larvae.reset();
     this.shockwave.reset();
-    this.acid.reset();
+    if (!descending || this.rules.delve === 6) this.acid.reset();
     this.shield.reset();
     this.burrow.reset();
     // He surfaces as the fight starts (captured: anim 12418 with graphic 3372).
@@ -270,6 +285,16 @@ class DoomEncounter {
     const [low, high] = this.firstDelve === 1 ? [1, 1] : [2, 8];
     const chosen = Number(mechanics[delveKey]) || this.firstDelve;
     this.rules = delveRules(Math.min(high, Math.max(low, chosen)));
+    // Kept only for a run, so that a fight of one delve has the fields it had.
+    // runKey among the run-start keys likewise, in the same list: a sandbox hosting the Doom holds this very list.
+    const listed = this.runStartMechanicsKeys.indexOf(runKey);
+    if (mechanics[runKey] === "on") {
+      this.run = true;
+      if (listed < 0) this.runStartMechanicsKeys.push(runKey);
+    } else {
+      delete this.run;
+      if (listed >= 0) this.runStartMechanicsKeys.splice(listed, 1);
+    }
     this.random = createSeededRandom(this.seed);
     this.startRun();
     const boss = context?.world.actors.get(bossActorId);
@@ -285,22 +310,31 @@ class DoomEncounter {
     boss.combat.attackSpeed = this.rules.attackSpeed;
   }
   createNpcs() {
+    return [this.createBoss()];
+  }
+  // The boss as the delve has him.
+  createBoss() {
     const hp = this.rules.hitpoints;
-    return [
-      bossDefinition.createActor(
-        {
-          id: bossActorId, kind: "npc", role: "boss", npcTypeId: doomNpcTypeId, archetypeId: "doom_of_mokhaiotl", size: bossSize, alive: true,
-          position: [...bossStart], previousPosition: [...bossStart], facing: 0, history: new Map(),
-          vitals: { hp, maxHp: hp },
-          formulaStats: structuredClone(getMonsterFormulaStats(doomNpcTypeId, `Delve ${this.rules.delve}`)),
-          combat: {
-            attackSpeed: this.rules.attackSpeed, attackRange: 64, attackStyle: "magic", nextActionTick: Infinity, targetId: "player", lastAttackTick: null,
-            animations: { idle: null, walk: null, run: null, attack: null, death: null },
-          },
+    return bossDefinition.createActor(
+      {
+        id: bossActorId, kind: "npc", role: "boss", npcTypeId: doomNpcTypeId, archetypeId: "doom_of_mokhaiotl", size: bossSize, alive: true,
+        position: [...bossStart], previousPosition: [...bossStart], facing: 0, history: new Map(),
+        vitals: { hp, maxHp: hp },
+        formulaStats: structuredClone(getMonsterFormulaStats(doomNpcTypeId, `Delve ${this.rules.delve}`)),
+        combat: {
+          attackSpeed: this.rules.attackSpeed, attackRange: 64, attackStyle: "magic", nextActionTick: Infinity, targetId: "player", lastAttackTick: null,
+          animations: { idle: null, walk: null, run: null, attack: null, death: null },
         },
-        {},
-      ),
-    ];
+      },
+      {},
+    );
+  }
+  // A run goes deeper (runKey): the next delve's boss surfaces where the last one died, as a run's first does.
+  descend(context) {
+    if (context.world.getNpc(bossActorId)) context.despawnNpc(bossActorId);
+    this.rules = delveRules(this.rules.delve + 1);
+    this.startRun(true);
+    context.spawnNpc(this.createBoss());
   }
 
   // Every tick, before the NPCs: what is due, and the acid underfoot.
@@ -377,6 +411,8 @@ class DoomEncounter {
       kind: this.kind,
       state: {
         delve: this.rules.delve,
+        // A run of delves (runKey): kept only then, so that a fight of one delve snapshots as it did.
+        ...(this.run ? { run: true } : {}),
         charging: this.charge !== null || this.shield.up || this.burrow.burrowed,
         burrowed: this.burrow.burrowed,
         shieldPoints: this.shield.up ? this.shield.points : null,
@@ -499,6 +535,17 @@ class DoomEncounter {
     emitInfernoVisual(context.tickEvents, { animations: [], projectiles: [], graphics: [{ spotAnimId: spotAnims.despawn, target: buildActorVisualTarget(npc), height: 0, delayCycles: 0 }] });
     if (npc && this.punish && defeat.tick - this.punish.tick <= 1) holyWater(this, context, npc);
     if (completionOwnership !== "encounter-owned") return;
+    // A run goes on below delve 8: delve 1's room hands it to the room below, which goes on from there itself.
+    // The application follows the hand-over's `next` only in a live fight, never while replay.replayMode is on
+    // (application.js), so a replay of a run's delve 1 has no ending: it stays "active" after the kill.
+    if (this.run && this.rules.delve < 8) {
+      const handOver = this.firstDelve === 1;
+      this.later(ticksFromDefeatToVictory, (ctx) => {
+        if (!handOver) return this.descend(ctx);
+        this.outcome = { phase: "active", next: { encounterKind: doomDeepKind, carryPlayer: true, mechanics: { [delveKey]: "2", [runKey]: "on" } } };
+      });
+      return;
+    }
     this.outcome = { phase: "resolving", decisiveTick: defeat.tick, completionTick: defeat.tick + ticksFromDefeatToVictory, primaryActorId: bossActorId, completionActorIds: [bossActorId] };
   }
 
@@ -693,9 +740,11 @@ class DoomEncounter {
   }
 }
 
+// "Run": one delve, or on from it to delve 8 (runKey).
+const runToggle = { key: runKey, label: "Run", setup: true, choices: [{ value: "off", label: "One delve" }, { value: "on", label: "On to delve 8" }] };
 const delveControls = (delves) => ({
-  defaultMechanicsConfig: { [delveKey]: String(delves[0]) },
-  mechanicsToggles: [{ key: delveKey, label: "Delve", setup: true, choices: delves.map((n) => ({ value: String(n), label: String(n) })) }, ...larvaTrackerToggles],
+  defaultMechanicsConfig: { [delveKey]: String(delves[0]), [runKey]: "off" },
+  mechanicsToggles: [{ key: delveKey, label: "Delve", setup: true, choices: delves.map((n) => ({ value: String(n), label: String(n) })) }, runToggle, ...larvaTrackerToggles],
   debugActions: [],
 });
 const roomVariants = [

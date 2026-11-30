@@ -122,6 +122,7 @@ function buildEngineFromBootstrap(recording, bootstrap, objTypeLoader, replayTak
         : {
             startHp: bootstrap.startHp,
           }),
+      ...(bootstrap.carriedPlayer === undefined ? {} : { carriedPlayer: bootstrap.carriedPlayer }),
       inventory: bootstrap.inventory,
       equipment: bootstrap.equipment,
       combatSupplies: bootstrap.combatSupplies,

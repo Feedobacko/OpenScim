@@ -39540,6 +39540,7 @@ function useEncounterManager({
           : {
               startHp: iu,
             }),
+        ...(ir.carriedPlayer ? { carriedPlayer: ir.carriedPlayer } : {}),
         inventory: current31?.playerInventoryRef.current ?? createEmptyInventory(),
         equipment: current31?.playerEquipmentRef.current ?? {},
         combatSupplies: current31?.playerCombatSuppliesRef.current ?? createEmptyCombatSupplies(),
@@ -39827,6 +39828,7 @@ function useEncounterManager({
           tutorial: iw,
           modifiers: is?.modifiers,
           mechanics: ix,
+          carriedPlayer: is?.carriedPlayer,
         },
       );
       iD.setEquipment(iz);
@@ -50994,11 +50996,19 @@ function AppShell({ devHarness: devHarness } = {}) {
     }
   }, [enterLobby, h6, sceneState]);
   // An outcome that names a `next` fight hands the run over to it: the
-  // Colosseum's waves to Sol Heredit (ColosseumEncounter.startWave).
+  // Colosseum's waves to Sol Heredit (ColosseumEncounter.startWave). With
+  // `carryPlayer` the player goes on as the fight ended (engine/playerCarry.js):
+  // its items and equipment, and the rest the engine takes. Its `mechanics` are
+  // the next fight's setup choices, over that fight's own (the Doom's delve).
   const nextFight = kN || replay.replayMode ? undefined : simulationState.encounterOutcome.next;
   (0, React.useEffect)(() => {
     if (nextFight) {
-      enterEncounter(nextFight.encounterKind, undefined, { modifiers: nextFight.modifiers });
+      const carriedPlayer = nextFight.carryPlayer ? engineRef.current.capturePlayerCarry() : undefined;
+      enterEncounter(
+        nextFight.encounterKind,
+        carriedPlayer && { equipment: carriedPlayer.equipment, inventory: carriedPlayer.inventory, supplies: carriedPlayer.combatSupplies },
+        { modifiers: nextFight.modifiers, ...(nextFight.mechanics ? { mechanics: nextFight.mechanics } : {}), ...(carriedPlayer ? { carriedPlayer } : {}) },
+      );
     }
   }, [nextFight]);
   const r5 = cE.getDescriptorOfKindOrVariant(simulationState.encounter.kind)?.victory;

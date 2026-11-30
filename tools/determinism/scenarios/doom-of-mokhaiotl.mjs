@@ -142,4 +142,30 @@ export const scenarios = [
       keepAttacking(api);
     },
   },
+  {
+    // A run in the room below (doomRun "on"), from delve 5 at range: each kill leads into the next delve in the
+    // same fight, the acid kept but at delve 6, which clears it, and delve 8's kill is the run's victory.
+    name: "doom/run-delves-5-to-8",
+    kind: DEEP,
+    seed: 13,
+    ticks: 1500,
+    mechanics: { doomDelve: "5", doomRun: "on", infiniteHealth: true },
+    ...rangedGear,
+    script(tick, api) {
+      keepAttacking(api);
+    },
+  },
+  {
+    // Delve 1 as a run's first: its kill hands the run over to the room below at delve 2, the player carried
+    // (the outcome's `next`), and is no victory.
+    name: "doom/run-delve-1-hands-over",
+    kind: KIND,
+    seed: 3,
+    ticks: 240,
+    mechanics: { doomDelve: "1", doomRun: "on", infiniteHealth: true },
+    ...rangedGear,
+    script(tick, api) {
+      keepAttacking(api);
+    },
+  },
 ];

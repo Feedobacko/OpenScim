@@ -35,6 +35,7 @@ function buildSimulationEngine(engineConfig, encounterSeeds, replayTakeoverWork)
       : {
           startHp: engineConfig.startHp,
         }),
+    ...(undefined === engineConfig.carriedPlayer ? {} : { carriedPlayer: engineConfig.carriedPlayer }),
     ...(options === undefined
       ? {}
       : {
