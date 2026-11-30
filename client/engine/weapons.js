@@ -159,6 +159,7 @@ function computeStyleCombatParams(baseAttackSpeed, baseAttackRange, weaponId, se
     attackRange: attackRange,
   };
 }
+var HARMONISED_NIGHTMARE_STAFF_ITEM_ID = 24423;
 function computePlayerCombatParams(player) {
   const combatParams = computeStyleCombatParams(
     player.equipmentStats.attackSpeed,
@@ -174,6 +175,11 @@ function computePlayerCombatParams(player) {
   });
   if (activeSpell) {
     combatParams.attackRange = activeSpell.attackRange;
+    // WIKI (Harmonised Nightmare staff): an autocast spell of the standard book takes 4 ticks, not 5; a hand cast
+    // keeps its 5 (launch.js, resolvePlayerCombatParams).
+    if (activeSpell.spellbook === "standard" && getBaseItemId(player.equipment.weapon) === HARMONISED_NIGHTMARE_STAFF_ITEM_ID) {
+      combatParams.attackSpeed = 4;
+    }
   }
   // A special attack with a reach of its own is made from that far while
   // it is switched on, whatever the weapon's attack style is.
